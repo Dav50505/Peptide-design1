@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { Link } from "wouter";
+import { useState, useMemo, useEffect } from "react";
+import { Link, useLocation, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { getQueryFn } from "@/lib/queryClient";
 import { type Product } from "@shared/schema";
@@ -14,9 +14,111 @@ const VialIcon = () => (
   </svg>
 );
 
+// Map the 41+ specific categories into 7 broad filter groups
+const FILTER_GROUPS: Record<string, string[]> = {
+  "growth-hormone": [
+    "Growth Hormone Releasing Hormone Analog",
+    "Growth Hormone Releasing Peptide",
+    "Growth Hormone Fragment",
+    "Growth Hormone Secretagogue",
+    "Growth Factor",
+  ],
+  "weight-loss": [
+    "GLP-1 Receptor Agonist",
+    "Dual GIP/GLP-1 Agonist",
+    "Dual GLP-1/Glucagon Agonist",
+    "Triple Agonist",
+    "Amylin Analog",
+    "AMPK Activator",
+    "NNMT Inhibitor",
+    "ERRα Agonist",
+  ],
+  "repair-recovery": [
+    "Tissue-Repair Peptide",
+    "Tissue-Protective Peptide",
+    "Copper Peptide",
+    "Anti-Inflammatory Peptide",
+    "Antimicrobial Peptide",
+    "Immunomodulator",
+  ],
+  "cognitive-neuro": [
+    "Neuropeptide",
+    "Neuropeptide Hormone",
+    "Neuropeptide Complex",
+    "Neuroprotective Peptide",
+    "Neurotrophic Peptide",
+    "Anxiolytic Peptide",
+    "Nootropic Peptide",
+  ],
+  "blends-stacks": [
+    "Blend",
+    "Stack",
+  ],
+  "anti-aging": [
+    "Bioregulator Peptide",
+    "Mitochondrial Peptide",
+    "Mitochondria-Targeted Peptide",
+    "Telomerase Activator",
+    "Senolytic Peptide",
+    "Antioxidant",
+    "Coenzyme",
+  ],
+  "other": [
+    "Melanocortin Agonist",
+    "Gonadotropin",
+    "GnRH Agonist",
+    "Anti-Cancer Peptide",
+    "Pro-Apoptotic Peptide",
+    "Investigational Peptide",
+    "Amino Acid Derivative",
+  ],
+};
+
+const FILTER_LABELS: Record<string, string> = {
+  "all": "All",
+  "growth-hormone": "Growth Hormone",
+  "weight-loss": "Weight Loss",
+  "repair-recovery": "Repair & Recovery",
+  "cognitive-neuro": "Cognitive & Neuro",
+  "blends-stacks": "Blends & Stacks",
+  "anti-aging": "Anti-Aging",
+  "other": "Other",
+};
+
+function getFilterGroup(category: string): string {
+  for (const [group, cats] of Object.entries(FILTER_GROUPS)) {
+    if (cats.some(c => c.toLowerCase() === category.toLowerCase())) {
+      return group;
+    }
+  }
+  return "other";
+}
+
+// Badge color by filter group
+function getBadgeStyle(category: string): { background: string; color: string } {
+  const group = getFilterGroup(category);
+  const styles: Record<string, { background: string; color: string }> = {
+    "growth-hormone": { background: "#dcfce7", color: "#166534" },
+    "weight-loss": { background: "#fef3c7", color: "#92400e" },
+    "repair-recovery": { background: "#dbeafe", color: "#1d4ed8" },
+    "cognitive-neuro": { background: "#f3e8ff", color: "#7c3aed" },
+    "blends-stacks": { background: "#e0e7ff", color: "#3730a3" },
+    "anti-aging": { background: "#fce7f3", color: "#9d174d" },
+    "other": { background: "#f1f5f9", color: "#475569" },
+  };
+  return styles[group] || styles["other"];
+}
+
 export default function ProtocolsPage() {
   const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState("all");
+  const searchString = useSearch();
+  const filterParam = new URLSearchParams(searchString).get("filter") || "all";
+  const [activeFilter, setActiveFilter] = useState(filterParam);
+
+  // Sync filter with URL param when it changes (from nav dropdown)
+  useEffect(() => {
+    setActiveFilter(filterParam);
+  }, [filterParam]);
 
   const { data: apiProducts, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/public/products"],
@@ -27,20 +129,26 @@ export default function ProtocolsPage() {
   // Use API data if available, otherwise fall back to static bundled data
   const products = apiProducts && apiProducts.length > 0 ? apiProducts : staticProducts;
 
-  // Get unique categories
-  const categories = useMemo(() => {
-    const cats = [...new Set(products.map(p => p.category))].sort();
-    return cats;
-  }, [products]);
-
   // Filtered products
   const filtered = useMemo(() => {
     return products.filter(p => {
-      const matchesFilter = activeFilter === "all" || p.category.toLowerCase() === activeFilter.toLowerCase();
+      const matchesFilter = activeFilter === "all" || getFilterGroup(p.category) === activeFilter;
       const matchesSearch = !search || p.name.toLowerCase().includes(search.toLowerCase());
       return matchesFilter && matchesSearch;
     });
   }, [products, activeFilter, search]);
+
+  // Count per group
+  const groupCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const p of products) {
+      const group = getFilterGroup(p.category);
+      counts[group] = (counts[group] || 0) + 1;
+    }
+    return counts;
+  }, [products]);
+
+  const filterKeys = Object.keys(FILTER_LABELS);
 
   return (
     <PublicLayout>
@@ -93,23 +201,21 @@ export default function ProtocolsPage() {
             Showing <strong data-testid="text-count">{filtered.length}</strong> of {products.length} protocols
           </p>
 
-          {/* Category Filters */}
+          {/* Simplified Category Filters */}
           <div className="pg-catalog-filter" role="group" aria-label="Filter by category">
-            <button
-              className={`pg-catalog-filter__btn${activeFilter === "all" ? " pg-catalog-filter__btn--active" : ""}`}
-              onClick={() => setActiveFilter("all")}
-              data-testid="filter-all"
-            >
-              All
-            </button>
-            {categories.map(cat => (
+            {filterKeys.map(key => (
               <button
-                key={cat}
-                className={`pg-catalog-filter__btn${activeFilter === cat ? " pg-catalog-filter__btn--active" : ""}`}
-                onClick={() => setActiveFilter(cat)}
-                data-testid={`filter-${cat.toLowerCase().replace(/\s+/g, "-")}`}
+                key={key}
+                className={`pg-catalog-filter__btn${activeFilter === key ? " pg-catalog-filter__btn--active" : ""}`}
+                onClick={() => setActiveFilter(key)}
+                data-testid={`filter-${key}`}
               >
-                {cat}
+                {FILTER_LABELS[key]}
+                {key !== "all" && groupCounts[key] ? (
+                  <span style={{ marginLeft: 4, opacity: 0.6, fontSize: "0.85em" }}>
+                    {groupCounts[key]}
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>
@@ -130,21 +236,22 @@ export default function ProtocolsPage() {
             </div>
           ) : (
             <div className="pg-protocol-grid">
-              {filtered.map(product => (
-                <Link
-                  key={product.id}
-                  href={`/protocols/${product.slug}`}
-                  className="pg-protocol-card"
-                  data-testid={`card-protocol-${product.id}`}
-                >
-                  <div className="pg-protocol-card__icon">
-                    <VialIcon />
-                  </div>
-                  <div className="pg-protocol-card__meta">
-                    <span className="pg-protocol-card__name">{product.name}</span>
-                    <span className="pg-protocol-card__vial">{product.dosage}</span>
-                  </div>
-                  {product.category && product.category !== "single" && (
+              {filtered.map(product => {
+                const badge = getBadgeStyle(product.category);
+                return (
+                  <Link
+                    key={product.id}
+                    href={`/protocols/${product.slug}`}
+                    className="pg-protocol-card"
+                    data-testid={`card-protocol-${product.id}`}
+                  >
+                    <div className="pg-protocol-card__icon">
+                      <VialIcon />
+                    </div>
+                    <div className="pg-protocol-card__meta">
+                      <span className="pg-protocol-card__name">{product.name}</span>
+                      <span className="pg-protocol-card__vial">{product.dosage}</span>
+                    </div>
                     <span
                       style={{
                         marginLeft: "auto",
@@ -152,17 +259,18 @@ export default function ProtocolsPage() {
                         fontWeight: 600,
                         padding: "2px 8px",
                         borderRadius: "var(--pg-radius-full)",
-                        background: product.category === "blend" ? "#dbeafe" : "#f3e8ff",
-                        color: product.category === "blend" ? "#1d4ed8" : "#7c3aed",
+                        background: badge.background,
+                        color: badge.color,
                         textTransform: "capitalize",
                         flexShrink: 0,
+                        whiteSpace: "nowrap",
                       }}
                     >
-                      {product.category}
+                      {FILTER_LABELS[getFilterGroup(product.category)] || product.category}
                     </span>
-                  )}
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           )}
 

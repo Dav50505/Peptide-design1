@@ -38,6 +38,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
   );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [guidesOpen, setGuidesOpen] = useState(false);
+  const [protocolsOpen, setProtocolsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [location] = useLocation();
 
@@ -55,6 +56,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
   useEffect(() => {
     setMobileOpen(false);
     setGuidesOpen(false);
+    setProtocolsOpen(false);
   }, [location]);
 
   const isActive = (path: string) =>
@@ -86,13 +88,77 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
               Home
             </Link>
 
-            <Link
-              href="/protocols"
-              className={`pg-nav__link${isActive("/protocols") ? " pg-nav__link--active" : ""}`}
-              data-testid="nav-protocols"
-            >
-              Protocols
-            </Link>
+            {/* Protocols Dropdown */}
+            <div className={`pg-nav__dropdown${protocolsOpen ? " open" : ""}`}>
+              <button
+                className="pg-nav__dropdown-trigger"
+                onClick={() => setProtocolsOpen(!protocolsOpen)}
+                aria-haspopup="true"
+                aria-expanded={protocolsOpen}
+                data-testid="nav-protocols-trigger"
+              >
+                Protocols
+                <ChevronDown size={14} aria-hidden="true" />
+              </button>
+              <div className="pg-nav__dropdown-menu pg-nav__dropdown-menu--wide" role="menu">
+                <Link
+                  href="/protocols"
+                  className="pg-nav__dropdown-item"
+                  role="menuitem"
+                  data-testid="nav-protocols-all"
+                >
+                  All Protocols
+                </Link>
+                <Link
+                  href="/protocols?filter=growth-hormone"
+                  className="pg-nav__dropdown-item"
+                  role="menuitem"
+                  data-testid="nav-protocols-gh"
+                >
+                  Growth Hormone
+                </Link>
+                <Link
+                  href="/protocols?filter=weight-loss"
+                  className="pg-nav__dropdown-item"
+                  role="menuitem"
+                  data-testid="nav-protocols-weight"
+                >
+                  Weight Loss
+                </Link>
+                <Link
+                  href="/protocols?filter=repair-recovery"
+                  className="pg-nav__dropdown-item"
+                  role="menuitem"
+                  data-testid="nav-protocols-repair"
+                >
+                  Repair &amp; Recovery
+                </Link>
+                <Link
+                  href="/protocols?filter=cognitive-neuro"
+                  className="pg-nav__dropdown-item"
+                  role="menuitem"
+                  data-testid="nav-protocols-neuro"
+                >
+                  Cognitive &amp; Neuro
+                </Link>
+                <Link
+                  href="/protocols?filter=blends-stacks"
+                  className="pg-nav__dropdown-item"
+                  role="menuitem"
+                  data-testid="nav-protocols-blends"
+                >
+                  Blends &amp; Stacks
+                </Link>
+                <Link
+                  href="/protocols?filter=anti-aging"
+                  className="pg-nav__dropdown-item"
+                  role="menuitem"
+                  data-testid="nav-protocols-antiaging"
+                >
+                  Anti-Aging
+                </Link>
+              </div>
+            </div>
 
             {/* Guides Dropdown */}
             <div className={`pg-nav__dropdown${guidesOpen ? " open" : ""}`}>
