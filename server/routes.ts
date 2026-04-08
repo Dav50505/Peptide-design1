@@ -12,6 +12,39 @@ export async function registerRoutes(
   // Initialize Clerk middleware globally
   app.use(clerkMiddleware());
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // PUBLIC API ROUTES — no auth required
+  // ─────────────────────────────────────────────────────────────────────────
+
+  // Get all active products (public)
+  app.get("/api/public/products", async (_req, res) => {
+    const products = await storage.getActiveProducts();
+    res.json(products);
+  });
+
+  // Get single product by slug (public)
+  app.get("/api/public/products/:slug", async (req, res) => {
+    const product = await storage.getProductBySlug(req.params.slug);
+    if (!product || product.status !== "active") {
+      return res.status(404).json({ error: "Product not found" });
+    }
+    res.json(product);
+  });
+
+  // Public stats
+  app.get("/api/public/stats", async (_req, res) => {
+    const products = await storage.getActiveProducts();
+    const categories = [...new Set(products.map(p => p.category))].length;
+    res.json({
+      total: products.length,
+      categories,
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // ADMIN API ROUTES — require Clerk auth
+  // ─────────────────────────────────────────────────────────────────────────
+
   // Protect all /api routes — require authentication
   app.use("/api", requireAuth());
 

@@ -4,7 +4,7 @@ import {
 } from "@shared/schema";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import Database from "better-sqlite3";
-import { eq, like, desc } from "drizzle-orm";
+import { eq, like, desc, asc } from "drizzle-orm";
 
 const sqlite = new Database("data.db");
 sqlite.pragma("journal_mode = WAL");
@@ -18,6 +18,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   // Products
   getProducts(): Promise<Product[]>;
+  getActiveProducts(): Promise<Product[]>;
   getProduct(id: number): Promise<Product | undefined>;
   getProductBySlug(slug: string): Promise<Product | undefined>;
   createProduct(product: InsertProduct): Promise<Product>;
@@ -41,6 +42,13 @@ export class DatabaseStorage implements IStorage {
 
   async getProducts(): Promise<Product[]> {
     return db.select().from(products).orderBy(desc(products.id)).all();
+  }
+
+  async getActiveProducts(): Promise<Product[]> {
+    return db.select().from(products)
+      .where(eq(products.status, "active"))
+      .orderBy(asc(products.name))
+      .all();
   }
 
   async getProduct(id: number): Promise<Product | undefined> {
