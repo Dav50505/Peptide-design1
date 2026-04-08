@@ -17,16 +17,56 @@ export const products = sqliteTable("products", {
   price: text("price"),
   status: text("status").notNull().default("active"),
   description: text("description"),
-  mechanism: text("mechanism"),
-  benefits: text("benefits"),       // JSON string array
-  sideEffects: text("side_effects"), // JSON string array
-  dosingProtocol: text("dosing_protocol"),
-  reconstitution: text("reconstitution"),
-  storage: text("storage"),
-  injectionTechnique: text("injection_technique"),
-  lifestyleFactors: text("lifestyle_factors"),
-  references: text("references"),   // JSON string array
   imageUrl: text("image_url"),
+
+  // Quickstart Highlights
+  vialSize: text("vial_size"),                   // e.g. "10 mg"
+  bacWaterAmount: text("bac_water_amount"),       // e.g. "2.0 mL"
+  concentration: text("concentration"),           // e.g. "5 mg/mL"
+  typicalDoseRange: text("typical_dose_range"),   // e.g. "2.5–5 mg once or twice daily"
+  syringeUnitsNote: text("syringe_units_note"),   // e.g. "1 unit = 0.01 mL = 50 mcg"
+  storageQuickNote: text("storage_quick_note"),   // e.g. "Lyophilized: freeze at −20°C..."
+
+  // Dosing & Reconstitution
+  administrationRoute: text("administration_route"),  // e.g. "Subcutaneous injection, once or twice daily"
+  dosingPhases: text("dosing_phases"),             // JSON array: [{phase, dose, volume}]
+  concentrationMath: text("concentration_math"),   // e.g. "10 mg ÷ 2.0 mL = 5 mg/mL..."
+
+  // Reconstitution Steps
+  reconstitutionSteps: text("reconstitution_steps"),  // JSON array of step strings
+
+  // Supplies Needed
+  supplies: text("supplies"),                     // JSON array of supply strings
+
+  // Protocol Overview
+  protocolGoal: text("protocol_goal"),            // e.g. "NNMT Inhibitor — educational dosing reference..."
+  protocolSchedule: text("protocol_schedule"),    // e.g. "once or twice daily subcutaneous injection(s)"
+  protocolDoseRange: text("protocol_dose_range"), // e.g. "2.5–5 mg"
+  protocolStartDose: text("protocol_start_dose"), // e.g. "2.5 mg to assess individual tolerance"
+  protocolTargetDose: text("protocol_target_dose"), // e.g. "5 mg"
+
+  // Storage Instructions
+  storageLyophilized: text("storage_lyophilized"),       // e.g. "−20°C (−4°F) — Store in freezer..."
+  storageReconstituted: text("storage_reconstituted"),   // e.g. "2–8°C (36–46°F) — Refrigerate..."
+
+  // Important Notes
+  importantNotes: text("important_notes"),        // JSON array of note strings
+
+  // Mechanism / How This Works
+  mechanism: text("mechanism"),
+
+  // Benefits & Side Effects
+  benefits: text("benefits"),                     // JSON string array
+  sideEffects: text("side_effects"),              // JSON string array
+
+  // Lifestyle Factors
+  lifestyleFactors: text("lifestyle_factors"),
+
+  // Injection Technique
+  injectionTechnique: text("injection_technique"),
+
+  // References
+  references: text("references"),                 // JSON array: [{title, description, url}]
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
