@@ -1,10 +1,18 @@
 import { useState, useEffect } from "react";
 import { Switch, Route, Router, Link, useLocation } from "wouter";
 import { useHashLocation } from "wouter/use-hash-location";
-import { queryClient } from "./lib/queryClient";
+import { queryClient, setClerkTokenGetter } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import {
+  ClerkProvider,
+  SignedIn,
+  SignedOut,
+  SignIn,
+  UserButton,
+  useAuth,
+} from "@clerk/clerk-react";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import Products from "@/pages/products";
@@ -18,6 +26,8 @@ import {
   Menu,
   X,
 } from "lucide-react";
+
+const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || "pk_test_a25vd2luZy1tb3NxdWl0by05OS5jbGVyay5hY2NvdW50cy5kZXYk";
 
 function ThemeToggle() {
   const [dark, setDark] = useState(
@@ -121,16 +131,33 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
           })}
         </nav>
 
-        {/* Footer */}
+        {/* Footer with user button */}
         <div className="p-3 border-t border-sidebar-border">
           <div className="flex items-center justify-between px-3 py-1">
-            <span className="text-xs text-muted-foreground">Admin Panel</span>
+            <UserButton
+              afterSignOutUrl="/"
+              appearance={{
+                elements: {
+                  avatarBox: "h-7 w-7",
+                },
+              }}
+            />
             <ThemeToggle />
           </div>
         </div>
       </aside>
     </>
   );
+}
+
+function AuthTokenProvider({ children }: { children: React.ReactNode }) {
+  const { getToken } = useAuth();
+
+  useEffect(() => {
+    setClerkTokenGetter(getToken);
+  }, [getToken]);
+
+  return <>{children}</>;
 }
 
 function Layout() {
@@ -168,16 +195,60 @@ function Layout() {
   );
 }
 
+function SignInPage() {
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="text-center">
+        <div className="flex items-center justify-center gap-2 mb-8">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-foreground"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
+          </svg>
+          <h1 className="text-xl font-semibold text-foreground">PeptideGuide Admin</h1>
+        </div>
+        <SignIn
+          routing="hash"
+          appearance={{
+            elements: {
+              rootBox: "mx-auto",
+              card: "shadow-md",
+            },
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router hook={useHashLocation}>
-          <Layout />
-        </Router>
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY}>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Router hook={useHashLocation}>
+            <SignedIn>
+              <AuthTokenProvider>
+                <Layout />
+              </AuthTokenProvider>
+            </SignedIn>
+            <SignedOut>
+              <SignInPage />
+            </SignedOut>
+          </Router>
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ClerkProvider>
   );
 }
 

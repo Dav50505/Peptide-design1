@@ -2,11 +2,18 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertProductSchema } from "@shared/schema";
+import { clerkMiddleware, requireAuth } from "@clerk/express";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+
+  // Initialize Clerk middleware globally
+  app.use(clerkMiddleware());
+
+  // Protect all /api routes — require authentication
+  app.use("/api", requireAuth());
 
   // Get all products
   app.get("/api/products", async (_req, res) => {
