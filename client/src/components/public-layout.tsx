@@ -89,7 +89,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
             </Link>
 
             {/* Protocols Dropdown */}
-            <div className={`pg-nav__dropdown${protocolsOpen ? " open" : ""}`}>
+            <div className={`pg-nav__dropdown${protocolsOpen ? " open" : ""}`} onMouseLeave={() => setProtocolsOpen(false)}>
               <button
                 className="pg-nav__dropdown-trigger"
                 onClick={() => setProtocolsOpen(!protocolsOpen)}
@@ -161,7 +161,7 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
             </div>
 
             {/* Guides Dropdown */}
-            <div className={`pg-nav__dropdown${guidesOpen ? " open" : ""}`}>
+            <div className={`pg-nav__dropdown${guidesOpen ? " open" : ""}`} onMouseLeave={() => setGuidesOpen(false)}>
               <button
                 className="pg-nav__dropdown-trigger"
                 onClick={() => setGuidesOpen(!guidesOpen)}

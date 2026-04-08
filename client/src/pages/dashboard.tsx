@@ -1,19 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Package, Activity, FileText, Layers } from "lucide-react";
+import { staticProducts, getStaticStats } from "@/data/static-products";
 
 export default function Dashboard() {
-  const { data: stats, isLoading: statsLoading } = useQuery<{
+  const { data: apiStats, isLoading: statsLoading } = useQuery<{
     total: number;
     active: number;
     draft: number;
     categories: number;
-  }>({ queryKey: ["/api/stats"] });
+  }>({ queryKey: ["/api/stats"], retry: false });
 
-  const { data: products, isLoading: productsLoading } = useQuery<any[]>({
+  const { data: apiProducts, isLoading: productsLoading } = useQuery<any[]>({
     queryKey: ["/api/products"],
+    retry: false,
   });
 
+  // Fall back to static data when backend is unavailable
+  const fallback = getStaticStats();
+  const stats = apiStats || { total: fallback.totalProducts, active: fallback.totalProducts, draft: 0, categories: Object.keys(fallback.categories).length };
+  const products = apiProducts && apiProducts.length > 0 ? apiProducts : staticProducts;
   const recentProducts = products?.slice(0, 8) ?? [];
 
   return (

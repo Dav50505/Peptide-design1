@@ -17,15 +17,21 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Plus, Search, Trash2, Pencil, Package } from "lucide-react";
 import type { Product } from "@shared/schema";
+import { staticProducts } from "@/data/static-products";
 
 export default function Products() {
   const [search, setSearch] = useState("");
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const { toast } = useToast();
 
-  const { data: products, isLoading } = useQuery<Product[]>({
+  const { data: apiProducts, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
+    retry: false,
   });
+
+  // Fall back to static data when backend is unavailable (e.g. Vercel static deploy)
+  const products = apiProducts && apiProducts.length > 0 ? apiProducts : staticProducts;
+  const isStaticMode = !apiProducts || apiProducts.length === 0;
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
