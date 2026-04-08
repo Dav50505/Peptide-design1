@@ -79,10 +79,19 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 const CATEGORIES = [
-  "Weight Loss", "Growth Hormone", "Recovery & Healing", "Anti-Aging",
-  "Cognitive", "Immune Support", "Sexual Health", "Skin & Hair",
-  "Muscle Growth", "Sleep", "Energy & Metabolism", "Inflammation",
-  "General Wellness", "Blend", "Other",
+  "AMPK Activator", "Amino Acid Derivative", "Amylin Analog", "Anti-Cancer Peptide",
+  "Anti-Inflammatory Peptide", "Antimicrobial Peptide", "Antioxidant", "Anxiolytic Peptide",
+  "Bioregulator Peptide", "Blend", "Coenzyme", "Copper Peptide",
+  "Dual GIP/GLP-1 Agonist", "Dual GLP-1/Glucagon Agonist", "ERRα Agonist",
+  "GLP-1 Receptor Agonist", "GnRH Agonist", "Gonadotropin", "Growth Factor",
+  "Growth Hormone Fragment", "Growth Hormone Releasing Hormone Analog",
+  "Growth Hormone Releasing Peptide", "Growth Hormone Secretagogue",
+  "Immunomodulator", "Investigational Peptide", "Melanocortin Agonist",
+  "Mitochondria-Targeted Peptide", "Mitochondrial Peptide", "NNMT Inhibitor",
+  "Neuropeptide", "Neuropeptide Complex", "Neuropeptide Hormone",
+  "Neuroprotective Peptide", "Neurotrophic Peptide", "Pro-Apoptotic Peptide",
+  "Senolytic Peptide", "Stack", "Telomerase Activator", "Tissue-Protective Peptide",
+  "Tissue-Repair Peptide", "Triple Agonist", "Other",
 ];
 
 function slugify(text: string): string {
