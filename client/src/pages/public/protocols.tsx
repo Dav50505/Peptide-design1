@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getQueryFn } from "@/lib/queryClient";
 import { type Product } from "@shared/schema";
 import PublicLayout from "@/components/public-layout";
+import { staticProducts } from "@/data/static-products";
 
 const VialIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -17,10 +18,14 @@ export default function ProtocolsPage() {
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("all");
 
-  const { data: products = [], isLoading } = useQuery<Product[]>({
+  const { data: apiProducts, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/public/products"],
     queryFn: getQueryFn({ on401: "returnNull" }),
+    retry: false,
   });
+
+  // Use API data if available, otherwise fall back to static bundled data
+  const products = apiProducts && apiProducts.length > 0 ? apiProducts : staticProducts;
 
   // Get unique categories
   const categories = useMemo(() => {

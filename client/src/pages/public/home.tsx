@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getQueryFn } from "@/lib/queryClient";
 import PublicLayout from "@/components/public-layout";
 import heroImg from "/hero-doctor.jpg";
+import { getStaticStats } from "@/data/static-products";
 
 interface Stats {
   total: number;
@@ -40,10 +41,15 @@ const FAQItem = ({ question, answer }: { question: string; answer: string }) => 
 };
 
 export default function HomePage() {
-  const { data: stats } = useQuery<Stats>({
+  const { data: apiStats } = useQuery<Stats>({
     queryKey: ["/api/public/stats"],
     queryFn: getQueryFn({ on401: "returnNull" }),
+    retry: false,
   });
+
+  // Fallback to static stats if API is unavailable
+  const fallbackStats = getStaticStats();
+  const stats = apiStats || { total: fallbackStats.totalProducts, categories: Object.keys(fallbackStats.categories).length };
 
   // Calculator state
   const [peptideAmt, setPeptideAmt] = useState("");

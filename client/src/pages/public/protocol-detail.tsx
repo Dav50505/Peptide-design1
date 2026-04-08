@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getQueryFn, apiRequest } from "@/lib/queryClient";
 import { type Product } from "@shared/schema";
 import PublicLayout from "@/components/public-layout";
+import { getStaticProductBySlug } from "@/data/static-products";
 
 function safeParseJSON<T>(value: string | null | undefined, fallback: T): T {
   if (!value) return fallback;
@@ -34,14 +35,20 @@ export default function ProtocolDetailPage() {
   const [activeSection, setActiveSection] = useState("");
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const { data: product, isLoading, isError } = useQuery<Product>({
+  const { data: apiProduct, isLoading: apiLoading, isError } = useQuery<Product>({
     queryKey: ["/api/public/products", slug],
     queryFn: async () => {
       const res = await apiRequest("GET", `/api/public/products/${slug}`);
       return res.json();
     },
     enabled: !!slug,
+    retry: false,
   });
+
+  // Use API data if available, otherwise fall back to static bundled data
+  const staticProduct = slug ? getStaticProductBySlug(slug) : undefined;
+  const product = apiProduct || staticProduct;
+  const isLoading = apiLoading && !staticProduct;
 
   // TOC scroll spy
   useEffect(() => {
@@ -71,7 +78,7 @@ export default function ProtocolDetailPage() {
     );
   }
 
-  if (isError || !product) {
+  if (!product) {
     return (
       <PublicLayout>
         <div style={{ padding: "var(--pg-space-16)", textAlign: "center" }}>
