@@ -5,8 +5,48 @@
 import productsData from "./products.json";
 import { type Product } from "@shared/schema";
 
-// Cast JSON data to Product type
-export const staticProducts: Product[] = productsData as Product[];
+// Helper to map snake_case JSON to camelCase Product type
+function mapProduct(data: any): Product {
+  return {
+    id: data.id,
+    name: data.name,
+    slug: data.slug,
+    category: data.category,
+    dosage: data.dosage,
+    price: data.price ?? null,
+    status: data.status || "active",
+    description: data.description ?? null,
+    imageUrl: data.image_url ?? null,
+    vialSize: data.vial_size ?? null,
+    bacWaterAmount: data.bac_water_amount ?? null,
+    typicalDoseRange: data.typical_dose_range ?? null,
+    syringeUnitsNote: data.syringe_units_note ?? null,
+    storageQuickNote: data.storage_quick_note ?? null,
+    administrationRoute: data.administration_route ?? null,
+    dosingPhases: data.dosing_phases ?? null,
+    concentrationMath: data.concentration_math ?? null,
+    reconstitutionSteps: data.reconstitution_steps ?? null,
+    supplies: data.supplies ?? null,
+    protocolGoal: data.protocol_goal ?? null,
+    protocolSchedule: data.protocol_schedule ?? null,
+    protocolDoseRange: data.protocol_dose_range ?? null,
+    protocolStartDose: data.protocol_start_dose ?? null,
+    protocolTargetDose: data.protocol_target_dose ?? null,
+    storageLyophilized: data.storage_lyophilized ?? null,
+    storageReconstituted: data.storage_reconstituted ?? null,
+    importantNotes: data.important_notes ?? null,
+    mechanism: data.mechanism ?? null,
+    benefits: data.benefits ?? null,
+    sideEffects: data.side_effects ?? null,
+    lifestyleFactors: data.lifestyle_factors ?? null,
+    injectionTechnique: data.injection_technique ?? null,
+    references: data.references ?? null,
+    concentration: data.concentration ?? null,
+  };
+}
+
+// Map the JSON data
+export const staticProducts: Product[] = (productsData as any[]).map(mapProduct);
 
 // Lookup by slug for individual protocol pages
 export function getStaticProductBySlug(slug: string): Product | undefined {
