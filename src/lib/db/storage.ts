@@ -88,7 +88,11 @@ const productColumns = [
 ] as const;
 
 const localDbPath = path.resolve(process.cwd(), "data.db");
-const productSql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
+const useRemoteProductsDb = process.env.USE_REMOTE_PRODUCTS_DB === "true";
+const productSql =
+  useRemoteProductsDb && process.env.DATABASE_URL
+    ? neon(process.env.DATABASE_URL)
+    : null;
 
 let localDbInstance: LocalDb | null = null;
 
@@ -112,6 +116,12 @@ function getLocalDb(): LocalDb {
 
   localDbInstance = drizzle(sqlite);
   return localDbInstance;
+}
+
+if (process.env.DATABASE_URL && !useRemoteProductsDb) {
+  console.log(
+    "[Storage] DATABASE_URL is set, but using local SQLite for products. Set USE_REMOTE_PRODUCTS_DB=true to opt into the remote database.",
+  );
 }
 
 function mapProductInputToColumns(product: Partial<InsertProduct>): Record<string, unknown> {
