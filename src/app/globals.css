@@ -858,9 +858,11 @@
   padding-bottom: var(--pg-space-8);
   background: var(--pg-surface-2);
   border-bottom: 1px solid var(--pg-divider);
+  text-align: center;
 }
 .pg-protocol-hero__breadcrumb {
   display: flex;
+  justify-content: center;
   gap: var(--pg-space-2);
   font-size: var(--pg-text-xs);
   color: var(--pg-text-muted);
@@ -885,6 +887,7 @@
   color: var(--pg-text-muted);
   max-width: 640px;
   line-height: 1.6;
+  margin-inline: auto;
 }
 .pg-protocol-layout {
   display: grid;
