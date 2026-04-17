@@ -27,7 +27,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Loader2, Save, Plus, Trash2, GripVertical } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Plus, Trash2, GripVertical, Atom, BookOpen, FlaskConical, ShoppingCart, FileText, Snowflake, MapPin, Beaker, Scale, Activity, Syringe, Info, ListTree } from "lucide-react";
 import type { Product } from "@shared/schema";
 
 // ─── Dosing phase row type ───
@@ -351,13 +351,19 @@ function ReferencesEditor({
 }
 
 // ─── Section wrapper ───
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, icon: Icon, isBlueHeader, children }: { title: string; icon?: React.ElementType; isBlueHeader?: boolean; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border bg-card p-6 space-y-5">
-      <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-        {title}
-      </h2>
-      {children}
+    <section className={`pg-protocol-section ${isBlueHeader ? 'pg-protocol-section--blue-header' : ''} mb-8`}>
+      {isBlueHeader ? (
+        <div className="pg-protocol-section__header-blue">
+          <h2>{Icon && <Icon className="pg-section-icon" />} {title}</h2>
+        </div>
+      ) : (
+        <h2>{Icon && <Icon className="pg-section-icon" />} {title}</h2>
+      )}
+      <div className="space-y-5 mt-4">
+        {children}
+      </div>
     </section>
   );
 }
@@ -528,25 +534,29 @@ export default function ProductForm() {
   return (
     <div className="flex gap-8">
       {/* Sticky TOC */}
-      <nav className="hidden xl:block w-44 shrink-0">
-        <div className="sticky top-8 space-y-0.5">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">Sections</p>
+      <aside className="pg-toc hidden xl:block shrink-0 w-48 self-start sticky top-8" style={{ border: '1px solid var(--pg-border)', borderRadius: 'var(--pg-radius-lg)', background: 'var(--pg-surface)' }}>
+        <div className="pg-toc__title-wrapper">
+          <ListTree className="pg-toc__icon" />
+          <p className="pg-toc__title">Table of Contents</p>
+        </div>
+        <ul className="pg-toc__list" role="list">
           {sections.map((s) => {
             const id = s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
             return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                className="block text-xs text-muted-foreground hover:text-foreground transition-colors py-1 text-left w-full truncate"
-                data-testid={`toc-${id}`}
-              >
-                {s}
-              </button>
+              <li key={id}>
+                <button
+                  type="button"
+                  onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                  className="block text-left w-full truncate hover:text-foreground transition-colors"
+                  data-testid={`toc-${id}`}
+                >
+                  {s}
+                </button>
+              </li>
             );
           })}
-        </div>
-      </nav>
+        </ul>
+      </aside>
 
       {/* Form */}
       <div className="flex-1 max-w-3xl space-y-6">
@@ -568,7 +578,7 @@ export default function ProductForm() {
 
             {/* ━━━ 1. Basic Information ━━━ */}
             <div id="basic-information">
-              <Section title="Basic Information">
+              <Section title="Basic Information" icon={Info}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <FormField control={form.control} name="name" render={({ field }) => (
                     <FormItem>
@@ -652,7 +662,7 @@ export default function ProductForm() {
 
             {/* ━━━ 2. Quickstart Highlights ━━━ */}
             <div id="quickstart-highlights">
-              <Section title="Quickstart Highlights">
+              <Section title="Quickstart Highlights" icon={Atom}>
                 <p className="text-xs text-muted-foreground -mt-2">
                   The "at a glance" box at the top of the protocol page.
                 </p>
@@ -705,7 +715,7 @@ export default function ProductForm() {
 
             {/* ━━━ 3. Dosing & Reconstitution Guide ━━━ */}
             <div id="dosing---reconstitution">
-              <Section title="Dosing & Reconstitution Guide">
+              <Section title="Dosing & Reconstitution Guide" icon={BookOpen} isBlueHeader>
                 <FormField control={form.control} name="administrationRoute" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Administration Route</FormLabel>
@@ -729,7 +739,7 @@ export default function ProductForm() {
 
             {/* ━━━ 4. Reconstitution Steps ━━━ */}
             <div id="reconstitution-steps">
-              <Section title="Reconstitution Steps">
+              <Section title="Reconstitution Steps" icon={FlaskConical}>
                 <EditableList
                   label="Steps"
                   description="Step-by-step instructions for reconstituting this peptide."
@@ -743,7 +753,7 @@ export default function ProductForm() {
 
             {/* ━━━ 5. Supplies Needed ━━━ */}
             <div id="supplies-needed">
-              <Section title="Supplies Needed">
+              <Section title="Supplies Needed" icon={ShoppingCart}>
                 <EditableList
                   label="Supplies"
                   description="List all supplies the user needs for this protocol."
@@ -757,7 +767,7 @@ export default function ProductForm() {
 
             {/* ━━━ 6. Protocol Overview ━━━ */}
             <div id="protocol-overview">
-              <Section title="Protocol Overview">
+              <Section title="Protocol Overview" icon={FileText}>
                 <FormField control={form.control} name="protocolGoal" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Goal</FormLabel>
@@ -802,7 +812,7 @@ export default function ProductForm() {
 
             {/* ━━━ 7. Storage Instructions ━━━ */}
             <div id="storage-instructions">
-              <Section title="Storage Instructions">
+              <Section title="Storage Instructions" icon={Snowflake}>
                 <FormField control={form.control} name="storageLyophilized" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Lyophilized (Powder)</FormLabel>
@@ -826,7 +836,7 @@ export default function ProductForm() {
 
             {/* ━━━ 8. Important Notes ━━━ */}
             <div id="important-notes">
-              <Section title="Important Notes">
+              <Section title="Important Notes" icon={MapPin}>
                 <EditableList
                   label="Notes"
                   description="Safety reminders and practical tips shown in a highlighted box."
@@ -840,7 +850,7 @@ export default function ProductForm() {
 
             {/* ━━━ 9. How This Works ━━━ */}
             <div id="how-this-works">
-              <Section title="How This Works">
+              <Section title="How This Works" icon={Beaker}>
                 <FormField control={form.control} name="mechanism" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Mechanism of Action</FormLabel>
@@ -855,7 +865,7 @@ export default function ProductForm() {
 
             {/* ━━━ 10. Benefits & Side Effects ━━━ */}
             <div id="benefits---side-effects">
-              <Section title="Benefits & Side Effects">
+              <Section title="Benefits & Side Effects" icon={Scale}>
                 <FormField control={form.control} name="benefits" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Potential Benefits</FormLabel>
@@ -881,7 +891,7 @@ export default function ProductForm() {
 
             {/* ━━━ 11. Lifestyle Factors ━━━ */}
             <div id="lifestyle-factors">
-              <Section title="Lifestyle Factors">
+              <Section title="Lifestyle Factors" icon={Activity}>
                 <FormField control={form.control} name="lifestyleFactors" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Lifestyle Recommendations</FormLabel>
@@ -896,7 +906,7 @@ export default function ProductForm() {
 
             {/* ━━━ 12. Injection Technique ━━━ */}
             <div id="injection-technique">
-              <Section title="Injection Technique">
+              <Section title="Injection Technique" icon={Syringe}>
                 <FormField control={form.control} name="injectionTechnique" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Injection Instructions</FormLabel>
@@ -911,7 +921,7 @@ export default function ProductForm() {
 
             {/* ━━━ 13. References ━━━ */}
             <div id="references">
-              <Section title="References">
+              <Section title="References" icon={BookOpen}>
                 <ReferencesEditor refs={references} onChange={setReferences} />
               </Section>
             </div>

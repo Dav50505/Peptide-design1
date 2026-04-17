@@ -8,6 +8,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { type Product } from "@shared/schema";
 import PublicLayout from "@/components/public-layout";
 import { getStaticProductBySlug } from "@/data/static-products";
+import { Atom, BookOpen, FlaskConical, ShoppingCart, FileText, Snowflake, MapPin, Beaker, Scale, Activity, Syringe, Info, ListTree } from "lucide-react";
 
 function safeParseJSON<T>(value: string | null | undefined, fallback: T): T {
   if (!value) return fallback;
@@ -145,7 +146,7 @@ export default function ProtocolDetailPage() {
     <PublicLayout>
       {/* Protocol Hero */}
       <section className="pg-protocol-hero">
-        <div className="pg-container pg-container--narrow">
+        <div className="pg-container">
           <div className="pg-protocol-hero__breadcrumb">
             <Link href="/">Home</Link>
             <span>/</span>
@@ -161,12 +162,15 @@ export default function ProtocolDetailPage() {
       </section>
 
       {/* Protocol Layout */}
-      <div className="pg-container pg-container--narrow">
+      <div className="pg-container">
         <div className="pg-protocol-layout">
 
           {/* Sticky TOC Sidebar */}
           <aside className="pg-toc" id="toc" aria-label="Table of contents">
-            <p className="pg-toc__title">On This Page</p>
+            <div className="pg-toc__title-wrapper">
+              <ListTree className="pg-toc__icon" />
+              <p className="pg-toc__title">Table of Contents</p>
+            </div>
             <ul className="pg-toc__list" role="list">
               {tocItems.map(item => (
                 <li key={item.id}>
@@ -186,8 +190,8 @@ export default function ProtocolDetailPage() {
           <main className="pg-protocol-content" id="protocol-main" ref={contentRef}>
 
             {/* 1. Quickstart Highlights Box */}
-            <section id="quick-reference">
-              <h2>Quick Reference</h2>
+            <section id="quick-reference" className="pg-protocol-section">
+              <h2><Atom className="pg-section-icon" /> Quickstart Highlights</h2>
               <div className="pg-quickstart">
                 <p className="pg-quickstart__title">{product.name} — At a Glance</p>
                 <ul className="pg-quickstart__list">
@@ -233,8 +237,11 @@ export default function ProtocolDetailPage() {
 
             {/* 2. Dosing & Reconstitution Guide */}
             {(dosingPhases.length > 0 || product.administrationRoute || product.concentrationMath) && (
-              <section id="dosing-schedule">
-                <h2>Dosing &amp; Reconstitution Guide</h2>
+              <section id="dosing-schedule" className="pg-protocol-section pg-protocol-section--blue-header">
+                <div className="pg-protocol-section__header-blue">
+                  <h2><BookOpen className="pg-section-icon" /> Dosing &amp; Reconstitution Guide</h2>
+                  <p>Subcutaneous, once or twice daily</p>
+                </div>
 
                 {product.administrationRoute && (
                   <p><strong>Administration Route:</strong> {product.administrationRoute}</p>
@@ -278,8 +285,8 @@ export default function ProtocolDetailPage() {
 
             {/* 3. Reconstitution Steps */}
             {reconstitutionSteps.length > 0 && (
-              <section id="reconstitution">
-                <h2>Reconstitution Steps</h2>
+              <section id="reconstitution" className="pg-protocol-section">
+                <h2><FlaskConical className="pg-section-icon" /> Reconstitution Steps</h2>
                 <p>Reconstitution converts the lyophilized (freeze-dried) powder in the vial into a stable liquid solution suitable for injection. Gentle handling is important — never shake.</p>
                 <ol className="pg-step-list">
                   {reconstitutionSteps.map((step, i) => (
@@ -293,8 +300,8 @@ export default function ProtocolDetailPage() {
 
             {/* 4. Supplies Needed */}
             {supplies.length > 0 && (
-              <section id="supplies">
-                <h2>Supplies Needed</h2>
+              <section id="supplies" className="pg-protocol-section">
+                <h2><ShoppingCart className="pg-section-icon" /> Supplies Needed</h2>
                 <div className="pg-supplies-grid">
                   {supplies.map((supply, i) => (
                     <div className="pg-supply-item" key={i}>
@@ -310,8 +317,8 @@ export default function ProtocolDetailPage() {
 
             {/* 5. Protocol Overview */}
             {(product.protocolGoal || product.protocolSchedule || product.protocolDoseRange || product.protocolStartDose || product.protocolTargetDose) && (
-              <section id="protocol-overview">
-                <h2>Protocol Overview</h2>
+              <section id="protocol-overview" className="pg-protocol-section">
+                <h2><FileText className="pg-section-icon" /> Protocol Overview</h2>
                 <table className="pg-dose-table">
                   <tbody>
                     {product.protocolGoal && (
@@ -351,8 +358,8 @@ export default function ProtocolDetailPage() {
 
             {/* 6. Storage Instructions */}
             {(product.storageLyophilized || product.storageReconstituted) && (
-              <section id="storage">
-                <h2>Storage Instructions</h2>
+              <section id="storage" className="pg-protocol-section">
+                <h2><Snowflake className="pg-section-icon" /> Storage Instructions</h2>
                 <p>Correct storage is essential for preserving peptide integrity. Lyophilized powder is relatively stable, but reconstituted solutions are more fragile.</p>
                 <div className="pg-storage-row">
                   {product.storageLyophilized && (
@@ -375,8 +382,8 @@ export default function ProtocolDetailPage() {
 
             {/* 7. Important Notes */}
             {importantNotes.length > 0 && (
-              <section id="important-notes">
-                <h2>Important Notes</h2>
+              <section id="important-notes" className="pg-protocol-section">
+                <h2><MapPin className="pg-section-icon" /> Important Notes</h2>
                 <ul>
                   {importantNotes.map((note, i) => (
                     <li key={i} dangerouslySetInnerHTML={{ __html: note.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
@@ -387,8 +394,8 @@ export default function ProtocolDetailPage() {
 
             {/* 8. How This Works (Mechanism) */}
             {product.mechanism && (
-              <section id="how-it-works">
-                <h2>How It Works</h2>
+              <section id="how-it-works" className="pg-protocol-section">
+                <h2><Beaker className="pg-section-icon" /> How It Works</h2>
                 {product.mechanism.split("\n\n").map((para, i) => (
                   <p key={i}>{para}</p>
                 ))}
@@ -397,8 +404,8 @@ export default function ProtocolDetailPage() {
 
             {/* 9. Benefits & Side Effects */}
             {(benefits.length > 0 || sideEffects.length > 0) && (
-              <section id="benefits-risks">
-                <h2>Potential Benefits &amp; Side Effects</h2>
+              <section id="benefits-risks" className="pg-protocol-section">
+                <h2><Scale className="pg-section-icon" /> Potential Benefits &amp; Side Effects</h2>
                 <p>The following summary reflects findings from preclinical literature. These outcomes have not been confirmed in large, controlled human clinical trials.</p>
                 <div className="pg-benefits-grid">
                   {benefits.length > 0 && (
@@ -429,8 +436,8 @@ export default function ProtocolDetailPage() {
 
             {/* 10. Lifestyle Factors */}
             {product.lifestyleFactors && (
-              <section id="lifestyle">
-                <h2>Lifestyle Factors</h2>
+              <section id="lifestyle" className="pg-protocol-section">
+                <h2><Activity className="pg-section-icon" /> Lifestyle Factors</h2>
                 {product.lifestyleFactors.split("\n\n").map((para, i) => (
                   <p key={i}>{para}</p>
                 ))}
@@ -439,8 +446,8 @@ export default function ProtocolDetailPage() {
 
             {/* 11. Injection Technique */}
             {product.injectionTechnique && (
-              <section id="injection-technique">
-                <h2>Subcutaneous Injection Technique</h2>
+              <section id="injection-technique" className="pg-protocol-section">
+                <h2><Syringe className="pg-section-icon" /> Subcutaneous Injection Technique</h2>
                 {product.injectionTechnique.split("\n\n").map((para, i) => (
                   <p key={i}>{para}</p>
                 ))}
@@ -449,8 +456,8 @@ export default function ProtocolDetailPage() {
 
             {/* 12. References */}
             {references.length > 0 && (
-              <section id="references">
-                <h2>References</h2>
+              <section id="references" className="pg-protocol-section">
+                <h2><BookOpen className="pg-section-icon" /> References</h2>
                 <ol>
                   {references.map((ref, i) => (
                     <li key={i} style={{ marginBottom: "var(--pg-space-4)" }}>
@@ -476,8 +483,8 @@ export default function ProtocolDetailPage() {
             )}
 
             {/* Disclaimer */}
-            <section id="disclaimer">
-              <h2>Disclaimer</h2>
+            <section id="disclaimer" className="pg-protocol-section">
+              <h2><Info className="pg-section-icon" /> Disclaimer</h2>
               <div className="pg-note-box pg-note-box--warning">
                 <p className="pg-note-box__title">⚠ Educational Content Only</p>
                 <p>

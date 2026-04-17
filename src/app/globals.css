@@ -900,14 +900,31 @@
 .pg-toc {
   position: sticky;
   top: 80px;
+  background: var(--pg-surface);
+  border: 1px solid var(--pg-border);
+  border-radius: var(--pg-radius-lg);
+  padding: var(--pg-space-5) var(--pg-space-1);
+  box-shadow: var(--pg-shadow-sm);
+}
+.pg-toc__title-wrapper {
+  display: flex;
+  align-items: center;
+  gap: var(--pg-space-2);
+  margin-bottom: var(--pg-space-4);
+  padding-bottom: var(--pg-space-3);
+  border-bottom: 2px solid var(--pg-primary);
+  margin-inline: var(--pg-space-4);
 }
 .pg-toc__title {
-  font-size: var(--pg-text-xs);
+  font-size: var(--pg-text-base);
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--pg-text-faint);
-  margin-bottom: var(--pg-space-4);
+  color: var(--pg-text);
+  margin: 0;
+}
+.pg-toc__icon {
+  color: var(--pg-primary);
+  width: 18px;
+  height: 18px;
 }
 .pg-toc__list {
   list-style: none;
@@ -938,21 +955,61 @@
 }
 
 /* Protocol Content */
-.pg-protocol-content h2 {
+.pg-protocol-section {
+  background: var(--pg-surface);
+  border: 1px solid var(--pg-border);
+  border-radius: var(--pg-radius-lg);
+  padding: var(--pg-space-8);
+  margin-bottom: var(--pg-space-6);
+  box-shadow: var(--pg-shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.pg-protocol-section h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--pg-space-3);
   font-family: var(--pg-font-display);
   font-size: var(--pg-text-xl);
   font-weight: 700;
   color: var(--pg-text);
-  margin-top: var(--pg-space-12);
-  margin-bottom: var(--pg-space-4);
-  padding-top: var(--pg-space-4);
-  border-top: 1px solid var(--pg-divider);
-}
-.pg-protocol-content h2:first-child {
   margin-top: 0;
+  margin-bottom: var(--pg-space-6);
+  padding-top: 0;
   border-top: none;
+}
+
+.pg-section-icon {
+  color: var(--pg-primary);
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.pg-protocol-section--blue-header {
   padding-top: 0;
 }
+.pg-protocol-section__header-blue {
+  background: var(--pg-surface-2);
+  color: var(--pg-text);
+  margin: 0 calc(var(--pg-space-8) * -1);
+  padding: var(--pg-space-6) var(--pg-space-8);
+  margin-bottom: var(--pg-space-6);
+  border-bottom: 1px solid var(--pg-divider);
+}
+.pg-protocol-section__header-blue h2 {
+  color: var(--pg-text);
+  margin-bottom: var(--pg-space-1);
+}
+.pg-protocol-section__header-blue .pg-section-icon {
+  color: var(--pg-primary);
+}
+.pg-protocol-section__header-blue p {
+  color: var(--pg-text-muted);
+  margin: 0;
+}
+
 .pg-protocol-content p {
   margin-bottom: var(--pg-space-4);
   color: var(--pg-text-muted);
@@ -971,20 +1028,17 @@
 }
 .pg-protocol-content strong { color: var(--pg-text); font-weight: 600; }
 
-/* Quickstart Box */
+/* Quickstart Box inside section */
 .pg-quickstart {
-  background: var(--pg-primary-subtle);
-  border: 1px solid var(--pg-primary-highlight);
-  border-radius: var(--pg-radius-xl);
-  padding: var(--pg-space-6);
-  margin-bottom: var(--pg-space-8);
+  background: var(--pg-surface);
+  padding: 0;
+  margin-bottom: 0;
 }
 .pg-quickstart__title {
-  font-family: var(--pg-font-display);
-  font-size: var(--pg-text-lg);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--pg-text);
   margin-bottom: var(--pg-space-4);
+  font-size: var(--pg-text-base);
 }
 .pg-quickstart__list {
   list-style: none;
@@ -1000,15 +1054,12 @@
   color: var(--pg-text-muted);
   line-height: 1.5;
 }
+.pg-quickstart__item::before {
+  content: "•";
+  color: var(--pg-text-muted);
+}
 .pg-quickstart__label {
-  display: inline-block;
-  font-size: var(--pg-text-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--pg-primary);
-  min-width: 110px;
-  flex-shrink: 0;
+  display: none;
 }
 .pg-quickstart__item strong { color: var(--pg-text); }
 
@@ -1020,11 +1071,12 @@
   overflow: hidden;
   margin-bottom: var(--pg-space-6);
   font-variant-numeric: tabular-nums;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 .pg-dose-table th {
   background: var(--pg-surface-2);
-  padding: var(--pg-space-3) var(--pg-space-4);
+  padding: var(--pg-space-4);
   font-size: var(--pg-text-xs);
   font-weight: 700;
   text-align: left;
@@ -1033,10 +1085,13 @@
   letter-spacing: 0.04em;
 }
 .pg-dose-table td {
-  padding: var(--pg-space-3) var(--pg-space-4);
+  padding: var(--pg-space-4);
   font-size: var(--pg-text-sm);
   color: var(--pg-text-muted);
   border-top: 1px solid var(--pg-divider);
+}
+.pg-dose-table tbody tr:nth-child(even) td {
+  background: var(--pg-surface-offset);
 }
 
 /* Note Box */
