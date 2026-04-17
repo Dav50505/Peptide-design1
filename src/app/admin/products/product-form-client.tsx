@@ -383,7 +383,7 @@ export default function ProductForm() {
   const [importantNotes, setImportantNotes] = useState<string[]>([]);
   const [references, setReferences] = useState<Reference[]>([]);
 
-  const { data: product, isLoading } = useQuery<Product>({
+  const { data: product, isLoading, error } = useQuery<Product>({
     queryKey: [`/api/products/${params.id}`],
     enabled: isEdit,
   });
@@ -510,6 +510,38 @@ export default function ProductForm() {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (isEdit && error) {
+    return (
+      <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-6">
+        <h2 className="text-lg font-semibold text-destructive">Failed to load product</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{(error as Error).message}</p>
+        <div className="mt-4">
+          <Button variant="outline" onClick={() => router.push("/admin/products")}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to products
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (isEdit && !product) {
+    return (
+      <div className="rounded-lg border bg-card p-6">
+        <h2 className="text-lg font-semibold">Product not found</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          The requested product could not be loaded from the live database.
+        </p>
+        <div className="mt-4">
+          <Button variant="outline" onClick={() => router.push("/admin/products")}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back to products
+          </Button>
+        </div>
       </div>
     );
   }

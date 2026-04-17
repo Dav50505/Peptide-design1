@@ -19,19 +19,18 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Plus, Search, Trash2, Pencil, Package } from "lucide-react";
 import type { Product } from "@shared/schema";
-import { staticProducts } from "@/data/static-products";
 
 export default function Products() {
   const [search, setSearch] = useState("");
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const { toast } = useToast();
 
-  const { data: apiProducts, isLoading } = useQuery<Product[]>({
+  const { data: apiProducts, isLoading, error } = useQuery<Product[]>({
     queryKey: ["/api/products"],
     retry: false,
   });
 
-  const products = apiProducts && apiProducts.length > 0 ? apiProducts : staticProducts;
+  const products = apiProducts ?? [];
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
@@ -86,6 +85,13 @@ export default function Products() {
           {[...Array(6)].map((_, i) => (
             <div key={i} className="h-14 rounded-lg bg-muted animate-pulse" />
           ))}
+        </div>
+      ) : error ? (
+        <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-6">
+          <p className="font-medium text-destructive">Failed to load products</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {(error as Error).message}
+          </p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border bg-card p-12 text-center">

@@ -3,31 +3,30 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { Package, Activity, FileText, Layers } from "lucide-react";
-import { staticProducts, getStaticStats } from "@/data/static-products";
 
 export default function Dashboard() {
-  const { data: apiStats, isLoading: statsLoading } = useQuery<{
+  const {
+    data: apiStats,
+    isLoading: statsLoading,
+    error: statsError,
+  } = useQuery<{
     total: number;
     active: number;
     draft: number;
     categories: number;
   }>({ queryKey: ["/api/stats"], retry: false });
 
-  const { data: apiProducts, isLoading: productsLoading } = useQuery<any[]>({
+  const {
+    data: apiProducts,
+    isLoading: productsLoading,
+    error: productsError,
+  } = useQuery<any[]>({
     queryKey: ["/api/products"],
     retry: false,
   });
 
-  const fallback = getStaticStats();
-  const stats = (apiStats && apiStats.total > 0)
-    ? apiStats
-    : {
-        total: fallback.totalProducts,
-        active: fallback.totalProducts,
-        draft: 0,
-        categories: Object.keys(fallback.categories).length,
-      };
-  const products = apiProducts && apiProducts.length > 0 ? apiProducts : staticProducts;
+  const stats = apiStats ?? { total: 0, active: 0, draft: 0, categories: 0 };
+  const products = apiProducts ?? [];
   const recentProducts = products?.slice(0, 8) ?? [];
 
   return (
@@ -60,6 +59,13 @@ export default function Dashboard() {
         ))}
       </div>
 
+      {statsError && (
+        <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-5">
+          <p className="font-medium text-destructive">Failed to load dashboard stats</p>
+          <p className="mt-1 text-sm text-muted-foreground">{(statsError as Error).message}</p>
+        </div>
+      )}
+
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Recent Products</h2>
@@ -72,6 +78,13 @@ export default function Dashboard() {
             {[...Array(4)].map((_, i) => (
               <div key={i} className="h-14 rounded-lg bg-muted animate-pulse" />
             ))}
+          </div>
+        ) : productsError ? (
+          <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-6">
+            <p className="font-medium text-destructive">Failed to load products</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {(productsError as Error).message}
+            </p>
           </div>
         ) : recentProducts.length === 0 ? (
           <div className="rounded-lg border bg-card p-8 text-center">

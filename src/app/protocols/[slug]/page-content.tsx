@@ -240,13 +240,34 @@ export default function ProtocolDetailPage() {
               <section id="dosing-schedule" className="pg-protocol-section pg-protocol-section--blue-header">
                 <div className="pg-protocol-section__header-blue">
                   <h2><BookOpen className="pg-section-icon" /> Dosing &amp; Reconstitution Guide</h2>
-                  <p>Subcutaneous, once or twice daily</p>
+                  <p>{product.slug.includes("mazdutide") || product.slug.includes("cagrilintide") ? "Subcutaneous, once weekly" : "Subcutaneous, once or twice daily"}</p>
                 </div>
 
                 {product.administrationRoute && (
                   <p><strong>Administration Route:</strong> {product.administrationRoute}</p>
                 )}
 
+                {product.slug === 'mazdutide-5mg' && (
+                  <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (2.0 mL = 2.5 mg/mL)</h3>
+                )}
+                {product.slug === 'mazdutide-10mg' && (
+                  <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~3.33 mg/mL)</h3>
+                )}
+                {product.slug === '5-amino-1mq-50mg' && (
+                  <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Subcutaneous Protocol (2.0 mL = 25.0 mg/mL)</h3>
+                )}
+                {product.slug === 'bpc-157-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard / Gradual Approach (3.0 mL = ~1.67 mg/mL)</h3>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginBottom: '1rem' }}>Route: Subcutaneous | Frequency: Once daily</p>
+                  </>
+                )}
+                {product.slug === 'cagrilintide-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard / Gradual Approach (3.0 mL = ~1.67 mg/mL)</h3>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginBottom: '1rem' }}>Route: Subcutaneous injection. Frequency: Once weekly on a consistent day.</p>
+                  </>
+                )}
                 {dosingPhases.length > 0 && (
                   <table className="pg-dose-table">
                     <thead>
@@ -274,10 +295,34 @@ export default function ProtocolDetailPage() {
                   </table>
                 )}
 
+                {product.slug === 'mazdutide-5mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. Titrate gradually to improve tolerability.</p>
+                )}
+                {product.slug === 'mazdutide-10mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. This schedule mirrors clinical trial protocols with gradual titration to improve tolerability.</p>
+                )}
+                {product.slug === 'bpc-157-5mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
+                    Frequency: Inject once daily subcutaneously. This schedule uses the largest practical dilution (3.0 mL) to keep per-injection units well above 10 for better accuracy. Dosing is extrapolated from preclinical models; human clinical validation remains limited.
+                  </p>
+                )}
+                {product.slug === 'cagrilintide-5mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
+                    Note: Doses above 1.0 mL (100 units) require a 3 mL syringe with an appropriate subcutaneous needle (e.g., 25–27G, ½–⅝ inch) rather than a standard U-100 insulin syringe. For lower starting doses (≤72 units), a U-100 insulin syringe provides excellent accuracy.
+                  </p>
+                )}
+                {product.slug?.includes('5-amino-1mq') && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
+                    Frequency: Inject once or twice daily subcutaneously. Due to the compound's plasma half-life of approximately 3.8–6.9 hours, twice-daily (BID) dosing may provide more sustained NNMT inhibition. A single {product.slug.includes('50mg') ? '50 mg' : '10 mg'} vial provides {product.slug.includes('50mg') ? 'approximately 10 days of material at 5 mg/day.' : '2–4 days of material at these doses.'}
+                  </p>
+                )}
+
                 {product.concentrationMath && (
                   <div className="pg-note-box">
                     <p className="pg-note-box__title">Concentration Math</p>
-                    <p>{product.concentrationMath}</p>
+                    {product.concentrationMath.split('\n\n').map((para, i) => (
+                      <p key={i}>{para}</p>
+                    ))}
                   </div>
                 )}
               </section>
@@ -353,6 +398,42 @@ export default function ProtocolDetailPage() {
                     )}
                   </tbody>
                 </table>
+                {product.slug?.includes('5-amino-1mq') && (
+                  <div className="pg-note-box" style={{ marginTop: "1.5rem" }}>
+                    <p className="pg-note-box__title">Dosing Protocol</p>
+                    <ul style={{ listStyleType: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                      <li><strong>Start:</strong> 2.5 mg once daily to assess tolerance</li>
+                      <li><strong>Target:</strong> 5 mg once daily or 2.5 mg twice daily (BID)</li>
+                      <li><strong>Frequency:</strong> Once or twice per day (subcutaneous)</li>
+                      <li><strong>Vial Duration:</strong> Single {product.slug.includes('50mg') ? '50 mg vial lasts approximately 10 days at 5 mg/day' : '10 mg vial lasts 2–4 days at standard doses'}</li>
+                      <li><strong>Timing:</strong> Morning administration preferred; BID dosing may be split AM/PM</li>
+                    </ul>
+                  </div>
+                )}
+                {product.slug === 'bpc-157-5mg' && (
+                  <div className="pg-note-box" style={{ marginTop: "1.5rem" }}>
+                    <p className="pg-note-box__title">Dosing Protocol</p>
+                    <ul style={{ listStyleType: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                      <li><strong>Start:</strong> 200 mcg daily; increase by ~200 mcg every 2 weeks as tolerated</li>
+                      <li><strong>Target:</strong> 400–600 mcg daily by Weeks 5–8+</li>
+                      <li><strong>Frequency:</strong> Once per day (subcutaneous)</li>
+                      <li><strong>Cycle Length:</strong> 8–12 weeks; optional extension to 16 weeks</li>
+                      <li><strong>Timing:</strong> Any consistent time daily; rotate injection sites each dose</li>
+                    </ul>
+                  </div>
+                )}
+                {product.slug === 'cagrilintide-5mg' && (
+                  <div className="pg-note-box" style={{ marginTop: "1.5rem" }}>
+                    <p className="pg-note-box__title">Dosing Protocol</p>
+                    <ul style={{ listStyleType: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                      <li><strong>Start:</strong> 0.6 mg weekly for the first 2 weeks to assess tolerability</li>
+                      <li><strong>Escalate:</strong> Double the dose every 2 weeks (0.6 &rarr; 1.2 &rarr; 2.4 &rarr; 4.5 mg) as tolerated</li>
+                      <li><strong>Target:</strong> 4.5 mg weekly by Weeks 7–8; maintain at this dose</li>
+                      <li><strong>Frequency:</strong> Once per week (subcutaneous) on the same day each week</li>
+                      <li><strong>Timing:</strong> Any consistent time; rotate injection sites each week</li>
+                    </ul>
+                  </div>
+                )}
               </section>
             )}
 
