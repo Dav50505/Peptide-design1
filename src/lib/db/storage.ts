@@ -10,7 +10,9 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import Database from "better-sqlite3";
 import { neon } from "@neondatabase/serverless";
 import { asc, desc, eq, like } from "drizzle-orm";
+import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 
 type LocalDb = ReturnType<typeof drizzle>;
 
@@ -87,7 +89,45 @@ const productColumns = [
   "references",
 ] as const;
 
-const localDbPath = path.resolve(process.cwd(), "data.db");
+function findUp(filename: string, startDir: string): string | null {
+  let currentDir = startDir;
+
+  while (true) {
+    const candidate = path.join(currentDir, filename);
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
+
+    const parentDir = path.dirname(currentDir);
+    if (parentDir === currentDir) {
+      return null;
+    }
+
+    currentDir = parentDir;
+  }
+}
+
+function resolveLocalDbPath(): string {
+  const explicitPath = process.env.LOCAL_DB_PATH;
+  if (explicitPath) {
+    return path.resolve(explicitPath);
+  }
+
+  const cwdCandidate = findUp("data.db", process.cwd());
+  if (cwdCandidate) {
+    return cwdCandidate;
+  }
+
+  const moduleDir = path.dirname(fileURLToPath(import.meta.url));
+  const moduleCandidate = findUp("data.db", moduleDir);
+  if (moduleCandidate) {
+    return moduleCandidate;
+  }
+
+  return path.resolve(process.cwd(), "data.db");
+}
+
+const localDbPath = resolveLocalDbPath();
 const useRemoteProductsDb = process.env.USE_REMOTE_PRODUCTS_DB === "true";
 const productSql =
   useRemoteProductsDb && process.env.DATABASE_URL
