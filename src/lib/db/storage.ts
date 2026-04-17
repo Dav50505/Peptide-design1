@@ -153,6 +153,10 @@ const productSql =
     ? neon(process.env.DATABASE_URL)
     : null;
 
+function quoteIdentifier(identifier: string): string {
+  return `"${identifier.replace(/"/g, "\"\"")}"`;
+}
+
 let localDbInstance: LocalDb | null = null;
 
 function getLocalDb(): LocalDb {
@@ -365,8 +369,9 @@ export class DatabaseStorage implements IStorage {
     const mappedProduct = mapProductInputToColumns(product);
     const values = productColumns.map((column) => mappedProduct[column]);
     const placeholders = productColumns.map((_, index) => `$${index + 1}`).join(", ");
+    const quotedColumns = productColumns.map(quoteIdentifier).join(", ");
     const query = `
-      INSERT INTO products (${productColumns.join(", ")})
+      INSERT INTO products (${quotedColumns})
       VALUES (${placeholders})
       RETURNING *
     `;
@@ -399,7 +404,7 @@ export class DatabaseStorage implements IStorage {
     }
 
     const setClause = entries
-      .map(([column], index) => `${column} = $${index + 1}`)
+      .map(([column], index) => `${quoteIdentifier(column)} = $${index + 1}`)
       .join(", ");
     const params = entries.map(([, value]) => value);
     params.push(id);
