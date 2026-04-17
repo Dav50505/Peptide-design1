@@ -143,7 +143,11 @@ export function resolveLocalDbPath(): string {
 
 const appRoot = resolveAppRoot();
 const localDbPath = resolveLocalDbPath();
-const useRemoteProductsDb = process.env.USE_REMOTE_PRODUCTS_DB === "true";
+const isVercelRuntime =
+  process.env.VERCEL === "1" || process.env.VERCEL_ENV !== undefined;
+const useRemoteProductsDb =
+  process.env.USE_REMOTE_PRODUCTS_DB === "true" ||
+  (isVercelRuntime && Boolean(process.env.DATABASE_URL));
 const productSql =
   useRemoteProductsDb && process.env.DATABASE_URL
     ? neon(process.env.DATABASE_URL)
@@ -185,6 +189,10 @@ if (process.env.DATABASE_URL && !useRemoteProductsDb) {
   console.log(
     "[Storage] DATABASE_URL is set, but using local SQLite for products. Set USE_REMOTE_PRODUCTS_DB=true to opt into the remote database.",
   );
+}
+
+if (isVercelRuntime && process.env.DATABASE_URL && useRemoteProductsDb) {
+  console.log("[Storage] Vercel runtime detected; using remote products database.");
 }
 
 function mapProductInputToColumns(product: Partial<InsertProduct>): Record<string, unknown> {
