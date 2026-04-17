@@ -89,8 +89,15 @@ const productColumns = [
   "references",
 ] as const;
 
-function findUp(filename: string, startDir: string): string | null {
+const moduleDir = path.dirname(fileURLToPath(import.meta.url));
+
+function findUp(
+  filename: string,
+  startDir: string,
+  stopDir?: string,
+): string | null {
   let currentDir = startDir;
+  const resolvedStopDir = stopDir ? path.resolve(stopDir) : null;
 
   while (true) {
     const candidate = path.join(currentDir, filename);
@@ -103,30 +110,38 @@ function findUp(filename: string, startDir: string): string | null {
       return null;
     }
 
+    if (resolvedStopDir && currentDir === resolvedStopDir) {
+      return null;
+    }
+
     currentDir = parentDir;
   }
 }
 
-function resolveLocalDbPath(): string {
-  const explicitPath = process.env.LOCAL_DB_PATH;
-  if (explicitPath) {
-    return path.resolve(explicitPath);
-  }
-
-  const cwdCandidate = findUp("data.db", process.cwd());
-  if (cwdCandidate) {
-    return cwdCandidate;
-  }
-
-  const moduleDir = path.dirname(fileURLToPath(import.meta.url));
-  const moduleCandidate = findUp("data.db", moduleDir);
-  if (moduleCandidate) {
-    return moduleCandidate;
-  }
-
-  return path.resolve(process.cwd(), "data.db");
+export function resolveAppRoot(): string {
+  const packageJsonPath = findUp("package.json", moduleDir);
+  return packageJsonPath ? path.dirname(packageJsonPath) : process.cwd();
 }
 
+export function resolveLocalDbPath(): string {
+  const appRoot = resolveAppRoot();
+  const explicitPath = process.env.LOCAL_DB_PATH;
+  if (explicitPath) {
+    return path.isAbsolute(explicitPath)
+      ? explicitPath
+      : path.resolve(appRoot, explicitPath);
+  }
+
+  const appDbPath = path.join(appRoot, "data.db");
+  const localCandidate = findUp("data.db", appRoot, appRoot);
+  if (localCandidate) {
+    return localCandidate;
+  }
+
+  return appDbPath;
+}
+
+const appRoot = resolveAppRoot();
 const localDbPath = resolveLocalDbPath();
 const useRemoteProductsDb = process.env.USE_REMOTE_PRODUCTS_DB === "true";
 const productSql =
@@ -141,7 +156,15 @@ function getLocalDb(): LocalDb {
     return localDbInstance;
   }
 
+  console.log(`[Storage] App root: ${appRoot}`);
   console.log(`[Storage] Initializing local SQLite database at: ${localDbPath}`);
+
+  if (!fs.existsSync(localDbPath)) {
+    throw new Error(
+      `Local SQLite database was not found at ${localDbPath}. Set LOCAL_DB_PATH to override the default database location.`,
+    );
+  }
+
   const sqlite = new Database(localDbPath);
   sqlite.pragma("journal_mode = WAL");
 
