@@ -19,7 +19,7 @@ async function sync() {
   console.log("Reading from local database (data.db)...");
   
   // Read all rows from local products table
-  const products = localDb.prepare("SELECT * FROM products").all();
+  const products = localDb.prepare("SELECT * FROM products").all() as Record<string, any>[];
   console.log(`Found ${products.length} products locally.`);
   
   if (products.length === 0) {
