@@ -26,6 +26,7 @@ interface DosingPhase {
   volume?: string;
   units?: string;
   notes?: string;
+  weekly_total?: string;
 }
 
 interface Reference {
@@ -98,6 +99,16 @@ export default function ProtocolDetailPage() {
   }
 
   const dosingPhases = safeParseJSON<DosingPhase[]>(product.dosingPhases, []);
+  
+  const isWeekly = 
+    (slug?.includes("cagrilintide") || 
+    slug?.includes("mazdutide") || 
+    product.administrationRoute?.toLowerCase().includes("weekly") ||
+    product.protocolSchedule?.toLowerCase().includes("weekly") ||
+    (dosingPhases.length > 0 && dosingPhases.some(p => p.week !== undefined || p.phase?.toLowerCase().includes("week")))) &&
+    !product.administrationRoute?.toLowerCase().includes("daily");
+  
+  const isDaily = !isWeekly;
   const reconstitutionSteps = safeParseJSON<string[]>(product.reconstitutionSteps, []);
   const supplies = safeParseJSON<string[]>(product.supplies, []);
   const importantNotes = safeParseJSON<string[]>(product.importantNotes, []);
@@ -268,15 +279,28 @@ export default function ProtocolDetailPage() {
                     <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginBottom: '1rem' }}>Route: Subcutaneous injection. Frequency: Once weekly on a consistent day.</p>
                   </>
                 )}
+                {product.slug === 'cjc-1295-dac-2mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Weekly Approach (1.0 mL = 2.0 mg/mL)</h3>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginBottom: '1rem' }}>Route: Subcutaneous | Frequency: Once weekly</p>
+                  </>
+                )}
+                {product.slug === 'ghrp-6-2mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard 3x Daily Approach (3.0 mL = ~0.67 mg/mL)</h3>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginBottom: '1rem' }}>Route: Subcutaneous | Frequency: 3x per day (Morning, Midday, Bedtime)</p>
+                  </>
+                )}
                 {dosingPhases.length > 0 && (
                   <table className="pg-dose-table">
                     <thead>
                       <tr>
                         {dosingPhases[0]?.phase !== undefined && <th>Phase</th>}
                         {dosingPhases[0]?.week !== undefined && <th>Week</th>}
-                        <th>Daily Dose</th>
+                        <th>{isWeekly ? "Weekly Dose" : "Daily Dose"}</th>
                         {dosingPhases[0]?.volume !== undefined && <th>Volume (mL)</th>}
                         {dosingPhases[0]?.units !== undefined && <th>Syringe Units (U-100)</th>}
+                        {dosingPhases[0]?.weekly_total !== undefined && <th>Weekly Total</th>}
                         {dosingPhases[0]?.notes !== undefined && <th>Notes</th>}
                       </tr>
                     </thead>
@@ -288,6 +312,7 @@ export default function ProtocolDetailPage() {
                           <td>{phase.dose}</td>
                           {phase.volume !== undefined && <td>{phase.volume}</td>}
                           {phase.units !== undefined && <td>{phase.units}</td>}
+                          {phase.weekly_total !== undefined && <td>{phase.weekly_total}</td>}
                           {phase.notes !== undefined && <td>{phase.notes}</td>}
                         </tr>
                       ))}
@@ -309,6 +334,11 @@ export default function ProtocolDetailPage() {
                 {product.slug === 'cagrilintide-5mg' && dosingPhases.length > 0 && (
                   <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
                     Note: Doses above 1.0 mL (100 units) require a 3 mL syringe with an appropriate subcutaneous needle (e.g., 25–27G, ½–⅝ inch) rather than a standard U-100 insulin syringe. For lower starting doses (≤72 units), a U-100 insulin syringe provides excellent accuracy.
+                  </p>
+                )}
+                {product.slug === 'ghrp-6-2mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
+                    Note: For optimal effectiveness, injections should be administered on an empty stomach (wait 2–3 hours after meals) and at least 30 minutes before the next meal. Spacing doses at least 4 hours apart ensures sustained growth hormone elevation throughout the day.
                   </p>
                 )}
                 {product.slug?.includes('5-amino-1mq') && dosingPhases.length > 0 && (
@@ -431,6 +461,17 @@ export default function ProtocolDetailPage() {
                       <li><strong>Target:</strong> 4.5 mg weekly by Weeks 7–8; maintain at this dose</li>
                       <li><strong>Frequency:</strong> Once per week (subcutaneous) on the same day each week</li>
                       <li><strong>Timing:</strong> Any consistent time; rotate injection sites each week</li>
+                    </ul>
+                  </div>
+                )}
+                {product.slug === 'cjc-1295-dac-2mg' && (
+                  <div className="pg-note-box" style={{ marginTop: "1.5rem" }}>
+                    <p className="pg-note-box__title">Weekly Dosing Summary</p>
+                    <ul style={{ listStyleType: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                      <li><strong>Concentration:</strong> 2.0 mg/mL (2,000 mcg/mL)</li>
+                      <li><strong>Weekly Dose:</strong> 2,000 mcg (2 mg) once weekly</li>
+                      <li><strong>Syringe Volume:</strong> 1.00 mL (100 units) per injection</li>
+                      <li><strong>Timing:</strong> Evening administration preferred; inject 2+ hours after the last meal of the day.</li>
                     </ul>
                   </div>
                 )}

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { type Product } from "@shared/schema";
 import PublicLayout from "@/components/public-layout";
@@ -112,15 +112,37 @@ function getBadgeStyle(category: string): { background: string; color: string } 
 }
 
 export default function ProtocolsPage() {
-  const [search, setSearch] = useState("");
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
   const filterParam = searchParams?.get("filter") || "all";
+  const qParam = searchParams?.get("q") || "";
+
+  const [search, setSearch] = useState(qParam);
   const [activeFilter, setActiveFilter] = useState(filterParam);
 
-  // Sync filter with URL param when it changes (from nav dropdown)
+  // Sync filter + search with URL params when they change (e.g. back/forward)
   useEffect(() => {
     setActiveFilter(filterParam);
   }, [filterParam]);
+
+  useEffect(() => {
+    setSearch(qParam);
+  }, [qParam]);
+
+  // Update the URL ?q= param when the user types, so back-navigation restores query
+  const handleSearchChange = useCallback((value: string) => {
+    setSearch(value);
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    if (value) {
+      params.set("q", value);
+    } else {
+      params.delete("q");
+    }
+    // Replace rather than push so back-button goes to the previous page, not each keystroke
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  }, [searchParams, router, pathname]);
 
   const { data: apiProducts, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/public/products"],
@@ -191,7 +213,7 @@ export default function ProtocolsPage() {
               type="search"
               placeholder="Search protocols..."
               value={search}
-              onChange={e => setSearch(e.target.value)}
+              onChange={e => handleSearchChange(e.target.value)}
               aria-label="Search protocols"
               data-testid="input-search"
             />
@@ -240,36 +262,37 @@ export default function ProtocolsPage() {
               {filtered.map(product => {
                 const badge = getBadgeStyle(product.category);
                 return (
-                  <Link
-                    key={product.id}
-                    href={`/protocols/${product.slug}`}
-                    className="pg-protocol-card"
-                    data-testid={`card-protocol-${product.id}`}
-                  >
-                    <div className="pg-protocol-card__icon">
-                      <VialIcon />
-                    </div>
-                    <div className="pg-protocol-card__meta">
-                      <span className="pg-protocol-card__name">{product.name}</span>
-                      <span className="pg-protocol-card__vial">{product.dosage}</span>
-                    </div>
-                    <span
-                      style={{
-                        marginLeft: "auto",
-                        fontSize: "var(--pg-text-xs)",
-                        fontWeight: 600,
-                        padding: "2px 8px",
-                        borderRadius: "var(--pg-radius-full)",
-                        background: badge.background,
-                        color: badge.color,
-                        textTransform: "capitalize",
-                        flexShrink: 0,
-                        whiteSpace: "nowrap",
-                      }}
+                  <div key={product.id} id={product.slug} style={{ scrollMarginTop: "6rem" }}>
+                    <Link
+                      href={`/protocols/${product.slug}`}
+                      className="pg-protocol-card"
+                      data-testid={`card-protocol-${product.id}`}
                     >
-                      {FILTER_LABELS[getFilterGroup(product.category)] || product.category}
-                    </span>
-                  </Link>
+                      <div className="pg-protocol-card__icon">
+                        <VialIcon />
+                      </div>
+                      <div className="pg-protocol-card__meta">
+                        <span className="pg-protocol-card__name">{product.name}</span>
+                        <span className="pg-protocol-card__vial">{product.dosage}</span>
+                      </div>
+                      <span
+                        style={{
+                          marginLeft: "auto",
+                          fontSize: "var(--pg-text-xs)",
+                          fontWeight: 600,
+                          padding: "2px 8px",
+                          borderRadius: "var(--pg-radius-full)",
+                          background: badge.background,
+                          color: badge.color,
+                          textTransform: "capitalize",
+                          flexShrink: 0,
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {FILTER_LABELS[getFilterGroup(product.category)] || product.category}
+                      </span>
+                    </Link>
+                  </div>
                 );
               })}
             </div>
