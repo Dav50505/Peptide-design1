@@ -99,6 +99,7 @@ export default function ProtocolDetailPage() {
   }
 
   const dosingPhases = safeParseJSON<DosingPhase[]>(product.dosingPhases, []);
+  const showDosingVolume = !product.slug?.includes("mazdutide");
   
   const isWeekly = 
     (slug?.includes("cagrilintide") || 
@@ -251,7 +252,12 @@ export default function ProtocolDetailPage() {
               <section id="dosing-schedule" className="pg-protocol-section pg-protocol-section--blue-header">
                 <div className="pg-protocol-section__header-blue">
                   <h2><BookOpen className="pg-section-icon" /> Dosing &amp; Reconstitution Guide</h2>
-                  <p>{product.slug.includes("mazdutide") || product.slug.includes("cagrilintide") ? "Subcutaneous, once weekly" : "Subcutaneous, once or twice daily"}</p>
+                  <p>
+                    {product.slug === 'hcg-5000-iu' 
+                      ? "Subcutaneous, 3× weekly (Mon/Wed/Fri)" 
+                      : (product.slug.includes("mazdutide") || product.slug.includes("cagrilintide") ? "Subcutaneous, once weekly" : "Subcutaneous, once or twice daily")
+                    }
+                  </p>
                 </div>
 
                 {product.administrationRoute && (
@@ -259,7 +265,12 @@ export default function ProtocolDetailPage() {
                 )}
 
                 {product.slug === 'mazdutide-5mg' && (
-                  <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (2.0 mL = 2.5 mg/mL)</h3>
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~1.67 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. This 8+ week protocol uses substantial 3.0 mL dilution to ensure precise measurement of small milligram doses on standard insulin syringes.</p>
+                    </div>
+                  </>
                 )}
                 {product.slug === 'mazdutide-10mg' && (
                   <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~3.33 mg/mL)</h3>
@@ -291,6 +302,36 @@ export default function ProtocolDetailPage() {
                     <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginBottom: '1rem' }}>Route: Subcutaneous | Frequency: 3x per day (Morning, Midday, Bedtime)</p>
                   </>
                 )}
+                {product.slug === 'hcg-5000-iu' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard &amp; High-Dose Protocols (2.0 mL = 2,500 IU/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Schedule: Inject 3 times weekly subcutaneously (e.g., Monday/Wednesday/Friday). This yields a total weekly dose of 1,500 IU (Standard) or up to 6,000 IU (High-Dose).</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'igf-1-lr3-1mg' && (
+                  <>
+                    <div style={{ background: 'var(--pg-amber-subtle)', borderLeft: '4px solid var(--pg-amber)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-6)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 700, color: 'var(--pg-text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <span style={{ fontSize: '1.2rem' }}>⚠️</span> HYPOGLYCEMIA ALERT
+                      </p>
+                      <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.95rem' }}>
+                        IGF-1 LR3 significantly increases glucose disposal. <strong>Always administer with food</strong> (preferably post-workout with carbohydrate/protein meal) and have fast-acting carbohydrates (glucose tablets/juice) immediately available.
+                      </p>
+                    </div>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard / Gradual Approach (3.0 mL = ~0.333 mg/mL)</h3>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginBottom: '1rem' }}>Route: Subcutaneous | Frequency: Once daily</p>
+                  </>
+                )}
+                {product.slug === 'livagen-20mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration Approach (3.0 mL = ~6.67 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This 12-week protocol uses gradual titration to assess individual sensitivity to epigenetic signaling bioregulators.</p>
+                    </div>
+                  </>
+                )}
                 {dosingPhases.length > 0 && (
                   <table className="pg-dose-table">
                     <thead>
@@ -298,10 +339,10 @@ export default function ProtocolDetailPage() {
                         {dosingPhases[0]?.phase !== undefined && <th>Phase</th>}
                         {dosingPhases[0]?.week !== undefined && <th>Week</th>}
                         <th>{isWeekly ? "Weekly Dose" : "Daily Dose"}</th>
-                        {dosingPhases[0]?.volume !== undefined && <th>Volume (mL)</th>}
                         {dosingPhases[0]?.units !== undefined && <th>Syringe Units (U-100)</th>}
                         {dosingPhases[0]?.weekly_total !== undefined && <th>Weekly Total</th>}
                         {dosingPhases[0]?.notes !== undefined && <th>Notes</th>}
+                        {showDosingVolume && dosingPhases[0]?.volume !== undefined && <th>Volume (mL)</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -310,10 +351,10 @@ export default function ProtocolDetailPage() {
                           {phase.phase !== undefined && <td><strong>{phase.phase}</strong></td>}
                           {phase.week !== undefined && <td><strong>{phase.week}</strong></td>}
                           <td>{phase.dose}</td>
-                          {phase.volume !== undefined && <td>{phase.volume}</td>}
                           {phase.units !== undefined && <td>{phase.units}</td>}
                           {phase.weekly_total !== undefined && <td>{phase.weekly_total}</td>}
                           {phase.notes !== undefined && <td>{phase.notes}</td>}
+                          {showDosingVolume && phase.volume !== undefined && <td>{phase.volume}</td>}
                         </tr>
                       ))}
                     </tbody>
@@ -321,7 +362,7 @@ export default function ProtocolDetailPage() {
                 )}
 
                 {product.slug === 'mazdutide-5mg' && dosingPhases.length > 0 && (
-                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. Titrate gradually to improve tolerability.</p>
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Once weekly subcutaneous injection. Titrate gradually per the schedule above to minimize gastrointestinal side effects and assess individual response.</p>
                 )}
                 {product.slug === 'mazdutide-10mg' && dosingPhases.length > 0 && (
                   <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. This schedule mirrors clinical trial protocols with gradual titration to improve tolerability.</p>
@@ -344,6 +385,21 @@ export default function ProtocolDetailPage() {
                 {product.slug?.includes('5-amino-1mq') && dosingPhases.length > 0 && (
                   <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
                     Frequency: Inject once or twice daily subcutaneously. Due to the compound's plasma half-life of approximately 3.8–6.9 hours, twice-daily (BID) dosing may provide more sustained NNMT inhibition. A single {product.slug.includes('50mg') ? '50 mg' : '10 mg'} vial provides {product.slug.includes('50mg') ? 'approximately 10 days of material at 5 mg/day.' : '2–4 days of material at these doses.'}
+                  </p>
+                )}
+                {product.slug === 'hcg-5000-iu' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
+                    Note: Maintain consistent days (e.g., Mon/Wed/Fri) for stable blood levels. High-dose protocols (1,500–2,500 IU per injection) are typically used for recovery, while 500 IU is standard for maintenance.
+                  </p>
+                )}
+                {product.slug === 'igf-1-lr3-1mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
+                    Frequency: Inject once daily subcutaneously, typically in the morning or post-workout with food intake to mitigate insulin-like effects on blood glucose. This schedule uses the maximum practical dilution (3.0 mL) to keep per-injection units well above 5 for improved accuracy. For administrations ≤10 units, consider 30- or 50-unit syringes.
+                  </p>
+                )}
+                {product.slug === 'livagen-20mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
+                    Frequency: Inject once daily subcutaneously. This 12-week schedule is designed for gradual bioregulation, allowing the body to adapt to the epigenetic resets signaled by the Lys-Glu-Asp-Ala tetrapeptide. Spacing cycles at least 4–6 months apart is standard for bioregulator research.
                   </p>
                 )}
 
@@ -472,6 +528,30 @@ export default function ProtocolDetailPage() {
                       <li><strong>Weekly Dose:</strong> 2,000 mcg (2 mg) once weekly</li>
                       <li><strong>Syringe Volume:</strong> 1.00 mL (100 units) per injection</li>
                       <li><strong>Timing:</strong> Evening administration preferred; inject 2+ hours after the last meal of the day.</li>
+                    </ul>
+                  </div>
+                )}
+                {product.slug === 'igf-1-lr3-1mg' && (
+                  <div className="pg-note-box" style={{ marginTop: "1.5rem" }}>
+                    <p className="pg-note-box__title">Dosing Protocol</p>
+                    <ul style={{ listStyleType: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                      <li><strong>Start:</strong> 20 mcg daily to assess tolerance, particularly regarding blood glucose effects</li>
+                      <li><strong>Titrate:</strong> Increase to 40 mcg daily if tolerated with no significant hypoglycemic symptoms</li>
+                      <li><strong>Maintain:</strong> 50 mcg daily (conservative upper end for research protocols)</li>
+                      <li><strong>Frequency:</strong> Once per day subcutaneously; rotate sites (abdomen, thighs, upper arms)</li>
+                      <li><strong>Cycle Length:</strong> 8 weeks is standard; 12-week protocols show diminished returns beyond Week 8</li>
+                    </ul>
+                  </div>
+                )}
+                {product.slug === 'livagen-20mg' && (
+                  <div className="pg-note-box" style={{ marginTop: "1.5rem" }}>
+                    <p className="pg-note-box__title">Dosing Protocol</p>
+                    <ul style={{ listStyleType: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                      <li><strong>Start:</strong> 0.5 mg once daily for Weeks 1–2 (Tolerance)</li>
+                      <li><strong>Titrate:</strong> Incrementally increase dose every 2 weeks as tolerated</li>
+                      <li><strong>Target:</strong> 1.0–2.0 mg daily for Weeks 5–12</li>
+                      <li><strong>Frequency:</strong> Once per day (subcutaneous)</li>
+                      <li><strong>Timing:</strong> Morning administration preferred; rotate injection sites</li>
                     </ul>
                   </div>
                 )}
