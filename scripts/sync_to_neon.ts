@@ -20,19 +20,33 @@ async function sync() {
   
   // Read all rows from local products table
   const products = localDb.prepare("SELECT * FROM products").all() as Record<string, any>[];
-  console.log(`Found ${products.length} products locally.`);
-  
-  if (products.length === 0) {
-    console.log("No products to sync.");
-    return;
+  const ids = products.map(p => p.id);
+  const uniqueIds = new Set(ids);
+  if (uniqueIds.size !== ids.length) {
+    const dups = ids.filter((id, index) => ids.indexOf(id) !== index);
+    console.error(`ERROR: Duplicate IDs found in local database: ${[...new Set(dups)]}`);
+    process.exit(1);
   }
+  console.log(`Verified ${products.length} unique products.`);
+
   
   console.log("Syncing to Neon Postgres database...");
   
   // Delete existing records
   console.log("Clearing remote products table...");
   await neonDb`DELETE FROM products`;
-  console.log("Remote table cleared.");
+  
+  // Verify it's empty
+  const countRes = await neonDb`SELECT count(*) FROM products` as any[];
+  const count = countRes[0].count;
+  console.log(`Remote table cleared. Current count: ${count}`);
+  
+  if (parseInt(count) !== 0) {
+    console.error("ERROR: Remote table was not cleared!");
+    process.exit(1);
+  }
+
+
   
   // Insert new records. We can do this in batch
   const BATCH_SIZE = 5;

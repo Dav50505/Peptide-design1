@@ -67,6 +67,7 @@ export const products = sqliteTable("products", {
 
   // References
   references: text("references"),                 // JSON array: [{title, description, url}]
+  protocol: text("protocol"),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({

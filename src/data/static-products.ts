@@ -41,6 +41,7 @@ function mapProduct(data: any): Product {
     lifestyleFactors: data.lifestyle_factors ?? null,
     injectionTechnique: data.injection_technique ?? null,
     references: data.references ?? null,
+    protocol: data.protocol ?? null,
     concentration: data.concentration ?? null,
   };
 }

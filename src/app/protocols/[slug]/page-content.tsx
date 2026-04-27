@@ -23,10 +23,12 @@ interface DosingPhase {
   phase?: string;
   week?: string;
   dose?: string;
+  per_injection?: string;
   volume?: string;
   units?: string;
   notes?: string;
   weekly_total?: string;
+  vials?: string;
 }
 
 interface Reference {
@@ -34,6 +36,8 @@ interface Reference {
   description?: string;
   url?: string;
 }
+
+type ListItem = string | Reference;
 
 export default function ProtocolDetailPage() {
   const params = useParams();
@@ -99,32 +103,81 @@ export default function ProtocolDetailPage() {
   }
 
   const dosingPhases = safeParseJSON<DosingPhase[]>(product.dosingPhases, []);
-  const showDosingVolume = !product.slug?.includes("mazdutide");
+  const showDosingVolume = slug?.includes("tirzepatide") || slug?.includes("mazdutide") || slug?.includes("cagrilintide") || slug?.includes("retatrutide") || slug?.includes("selank") || slug?.includes("semax") || slug?.includes("semaglutide") || slug?.includes("survodutide") || slug?.includes("sermorelin") || slug?.includes("slu-pp-332") || slug?.includes("ss-31") || slug?.includes("tb-500") || slug?.includes("tesamorelin") || slug?.includes("testagen") || slug?.includes("bpc-157") || slug?.includes("ghk-cu-50mg") || slug?.includes("cjc-1295-dac") || slug?.includes("cjc-1295-no-dac") || slug?.includes("gonadorelin") || slug?.includes("hmg") || slug?.includes("ipamorelin") || slug === "kisspeptin-10mg" || slug === "ll-37-5mg";
   
   const isWeekly = 
-    (slug?.includes("cagrilintide") || 
+    (slug?.includes("tirzepatide") || 
+    slug?.includes("cagrilintide") || 
     slug?.includes("mazdutide") || 
+    slug?.includes("semaglutide") || 
+    slug?.includes("survodutide") || 
     product.administrationRoute?.toLowerCase().includes("weekly") ||
     product.protocolSchedule?.toLowerCase().includes("weekly") ||
     (dosingPhases.length > 0 && dosingPhases.some(p => p.week !== undefined || p.phase?.toLowerCase().includes("week")))) &&
     !product.administrationRoute?.toLowerCase().includes("daily");
   
   const isDaily = !isWeekly;
-  const reconstitutionSteps = safeParseJSON<string[]>(product.reconstitutionSteps, []);
-  const supplies = safeParseJSON<string[]>(product.supplies, []);
-  const importantNotes = safeParseJSON<string[]>(product.importantNotes, []);
-  const benefits = safeParseJSON<string[]>(product.benefits, []);
-  const sideEffects = safeParseJSON<string[]>(product.sideEffects, []);
-  const references = safeParseJSON<Reference[]>(product.references, []);
+  const reconstitutionSteps = safeParseJSON<ListItem[]>(product.reconstitutionSteps, []);
+  const supplies = safeParseJSON<ListItem[]>(product.supplies, []);
+  const importantNotes = safeParseJSON<ListItem[]>(product.importantNotes, []);
+  const benefits = safeParseJSON<ListItem[]>(product.benefits, []);
+  const sideEffects = safeParseJSON<ListItem[]>(product.sideEffects, []);
+  const references = safeParseJSON<ListItem[]>(product.references, []);
+
+  const DoseTable = ({ phases, prefix = "" }: { phases: DosingPhase[], prefix?: string }) => {
+    if (phases.length === 0) return null;
+    return (
+      <table className="pg-dose-table">
+        <thead>
+          <tr>
+            {phases[0]?.phase !== undefined && <th>{slug?.includes('hmg') ? "WEEK/PHASE" : (product.slug?.includes('kpv') ? "PHASE" : "Phase")}</th>}
+            {phases[0]?.week !== undefined && <th>Week</th>}
+            <th>{slug?.includes('gonadorelin') ? "Dose per Injection (mcg)" : (slug?.includes('hmg') ? "DOSE PER INJECTION" : (product.slug?.includes('kpv') ? "DAILY DOSE (MCG)" : (isWeekly ? "Weekly Dose" : "Daily Dose")))}</th>
+            {phases[0]?.per_injection !== undefined && <th>{isWeekly ? "WEEKLY DOSE (MCG)" : "PER-INJECTION DOSE (MCG)"}</th>}
+            {phases[0]?.units !== undefined && (
+              <th>{product.slug?.includes('gonadorelin') ? "Units (mL)" : ((product.slug?.includes('tirzepatide') || product.slug?.includes('mazdutide') || product.slug === 'oxytocin-10mg' || product.slug === 'oxytocin-5mg' || product.slug === 'pe-22-28-10mg' || product.slug?.includes('retatrutide') || product.slug?.includes('semaglutide') || product.slug?.includes('survodutide') || product.slug === 'prostamax-20mg' || product.slug === 'pt-141-10mg' || product.slug === 'selank-10mg' || product.slug === 'selank-5mg' || product.slug === 'semax-5mg' || product.slug?.includes('sermorelin') || product.slug?.includes('ss-31') || product.slug?.includes('tb-500') || product.slug?.includes('testagen') || product.slug?.includes('cagrilintide') || product.slug?.includes('vilon') || product.slug === 'cerebrolysin-60mg' || product.slug === 'ghk-cu-50mg' || product.slug?.includes('cjc-1295-dac') || product.slug?.includes('ipamorelin') || product.slug === 'kisspeptin-10mg' || product.slug?.includes('kpv') || product.slug === 'll-37-5mg') ? "UNITS (PER INJECTION) (ML)" : "Syringe Units (U-100)")}</th>
+            )}
+            {phases[0]?.weekly_total !== undefined && (
+              <th>
+                {product.slug?.includes('cjc-1295-dac') ? "WEEKLY TOTAL" : "Weekly Total"}
+              </th>
+            )}
+            {phases[0]?.notes !== undefined && <th>Notes</th>}
+            {showDosingVolume && phases[0]?.volume !== undefined && (
+              <th>{product.slug?.includes('gonadorelin') ? "UNITS (ML)" : (product.slug?.includes('hmg') ? "VOLUME PER INJECTION" : ((product.slug?.includes('tirzepatide') || product.slug?.includes('retatrutide') || product.slug?.includes('semaglutide') || product.slug?.includes('survodutide') || product.slug === 'prostamax-20mg' || product.slug === 'pt-141-10mg' || product.slug === 'selank-5mg' || product.slug === 'semax-5mg' || product.slug?.includes('sermorelin') || product.slug?.includes('slu-pp-332') || product.slug?.includes('ss-31') || product.slug?.includes('tb-500') || product.slug?.includes('tesamorelin') || product.slug?.includes('testagen') || product.slug?.includes('cagrilintide') || product.slug?.includes('vilon') || product.slug?.includes('bpc-157') || product.slug === 'cerebrolysin-60mg' || product.slug === 'ghk-cu-50mg' || product.slug?.includes('cjc-1295-no-dac') || product.slug?.includes('ipamorelin') || product.slug === 'kisspeptin-10mg' || product.slug?.includes('kpv') || product.slug === 'll-37-5mg') ? "UNITS (PER INJECTION) (ML)" : "Volume (mL)"))}</th>
+            )}
+            {phases[0]?.vials !== undefined && <th>VIALS NEEDED</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {phases.map((phase, i) => (
+            <tr key={i}>
+              {phase.phase !== undefined && <td><strong>{prefix ? phase.phase.replace(prefix, "") : phase.phase}</strong></td>}
+              {phase.week !== undefined && <td><strong>{phase.week}</strong></td>}
+              <td>{phase.dose}</td>
+              {phase.per_injection !== undefined && <td>{phase.per_injection}</td>}
+              {phase.units !== undefined && <td>{phase.units}</td>}
+              {phase.weekly_total !== undefined && <td>{phase.weekly_total}</td>}
+              {phase.notes !== undefined && <td>{phase.notes}</td>}
+              {showDosingVolume && phase.volume !== undefined && <td>{phase.volume}</td>}
+              {phase.vials !== undefined && <td>{phase.vials}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  };
 
   const tocItems = [
     { id: "quick-reference", label: "Quick Reference" },
     { id: "dosing-schedule", label: "Dosing & Reconstitution" },
+    ...(product.slug === 'ghk-cu-50mg' ? [{ id: "alternative-protocol", label: "Alternative Protocol" }] : []),
     { id: "reconstitution", label: "Reconstitution Steps" },
     { id: "supplies", label: "Supplies Needed" },
     { id: "protocol-overview", label: "Protocol Overview" },
     { id: "storage", label: "Storage Instructions" },
     { id: "important-notes", label: "Important Notes" },
+    { id: "research-protocol", label: "Detailed Protocol" },
     { id: "how-it-works", label: "How It Works" },
     { id: "benefits-risks", label: "Benefits & Side Effects" },
     { id: "lifestyle", label: "Lifestyle Factors" },
@@ -139,6 +192,7 @@ export default function ProtocolDetailPage() {
     if (item.id === "protocol-overview") return product.protocolGoal || product.protocolSchedule;
     if (item.id === "storage") return product.storageLyophilized || product.storageReconstituted;
     if (item.id === "important-notes") return importantNotes.length > 0;
+    if (item.id === "research-protocol") return !!product.protocol;
     if (item.id === "how-it-works") return !!product.mechanism;
     if (item.id === "benefits-risks") return benefits.length > 0 || sideEffects.length > 0;
     if (item.id === "lifestyle") return !!product.lifestyleFactors;
@@ -255,7 +309,7 @@ export default function ProtocolDetailPage() {
                   <p>
                     {product.slug === 'hcg-5000-iu' 
                       ? "Subcutaneous, 3× weekly (Mon/Wed/Fri)" 
-                      : (product.slug.includes("mazdutide") || product.slug.includes("cagrilintide") ? "Subcutaneous, once weekly" : "Subcutaneous, once or twice daily")
+                      : (product.slug.includes("tirzepatide") || product.slug.includes("mazdutide") || product.slug.includes("cagrilintide") || product.slug.includes("semaglutide") || product.slug.includes("survodutide") ? "Subcutaneous, once weekly" : "Subcutaneous, once or twice daily")
                     }
                   </p>
                 </div>
@@ -264,16 +318,127 @@ export default function ProtocolDetailPage() {
                   <p><strong>Administration Route:</strong> {product.administrationRoute}</p>
                 )}
 
-                {product.slug === 'mazdutide-5mg' && (
+
+                {product.slug === 'retatrutide-10mg' && (
                   <>
-                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~1.67 mg/mL)</h3>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (1.0 mL = 10.0 mg/mL)</h3>
                     <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
-                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. This 8+ week protocol uses substantial 3.0 mL dilution to ensure precise measurement of small milligram doses on standard insulin syringes.</p>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. Retatrutide is a potent triple agonist requiring gradual titration over 12–48 weeks to optimize weight-loss efficacy and minimize gastrointestinal side effects. Standard reconstitution uses 1.0 mL bacteriostatic water for precise 100 mcg per unit measurements.</p>
                     </div>
                   </>
                 )}
-                {product.slug === 'mazdutide-10mg' && (
-                  <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~3.33 mg/mL)</h3>
+                {product.slug === 'retatrutide-20mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (2.0 mL = 10.0 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. Retatrutide 20mg vials provide an efficient bridge for mid-to-high titration protocols. Standard reconstitution uses 2.0 mL bacteriostatic water for precise 10.0 mg/mL concentration (100 mcg per unit).</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'retatrutide-30mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = 10.0 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. Retatrutide 30mg vials offer efficient supply for complete protocols. Standard reconstitution uses 3.0 mL bacteriostatic water for precise 10.0 mg/mL concentration (100 mcg per unit).</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'retatrutide-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (1.0 mL = 5.0 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. Retatrutide is a potent triple agonist requiring gradual titration over 12–48 weeks to optimize weight-loss efficacy and minimize gastrointestinal side effects. Standard reconstitution uses 1.0 mL bacteriostatic water for precise 50 mcg per unit measurements.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'melanotan-ii-10mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~3.33 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously during loading. This 8+ week protocol uses 3.0 mL reconstitution to ensure precise measurement of microgram doses on standard insulin syringes. Gradual titration is critical to minimize nausea and facial flushing.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'pt-141-10mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~3.33 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This 16-week protocol uses a 3.0 mL dilution to ensure precise measurement of microgram doses on standard insulin syringes. Gradual titration is recommended to assess individual response and minimize potential side effects.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'selank-10mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~3.33 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This educational protocol presents a once-daily subcutaneous approach using practical 3.0 mL dilution (~3.33 mg/mL) for accurate insulin-syringe measurements of 300–500 mcg doses.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'selank-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~1.67 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This educational protocol presents a once‑daily subcutaneous approach using practical 3.0 mL dilution (~1.67 mg/mL) for accurate insulin‑syringe measurements of 300–500 mcg doses.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'semax-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~1.67 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This educational protocol presents a once‑daily subcutaneous approach using practical 3.0 mL dilution (~1.67 mg/mL) for accurate insulin‑syringe measurements of 200–500 mcg doses.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'semaglutide-10mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~3.33 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. Semaglutide 10mg requires precise 3.0 mL reconstitution for standard insulin syringe measurements. Titrate gradually every 4 weeks to optimize weight loss results and minimize gastrointestinal effects.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'semaglutide-20mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~6.67 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. Semaglutide 20mg requires precise 3.0 mL reconstitution for standard insulin syringe measurements. Titrate gradually every 4 weeks to optimize weight loss results and minimize gastrointestinal effects.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'semaglutide-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (2.0 mL = 2.5 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. Semaglutide 5mg requires 2.0 mL reconstitution for standard insulin syringe measurements. Titrate gradually every 4 weeks to optimize weight loss results and minimize gastrointestinal effects.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'survodutide-10mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (2.0 mL = 5.0 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. Survodutide (BI 456906) is a dual GLP‑1/glucagon agonist. This 12+ week titration protocol uses a 2.0 mL dilution (5.0 mg/mL) for precise 50 mcg per unit measurements. Titrate gradually to maximize metabolic benefits and improve gastrointestinal tolerability.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'mots-c-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~1.67 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This 8+ week daily titration uses a 3.0 mL dilution to ensure precise measurement of small milligram doses on standard insulin syringes while maintaining steady mitochondrial signaling.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'mgf-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~1.67 mg/mL)</h3>
+                    <div className="pg-note-box" style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', marginBottom: 'var(--pg-space-6)' }}>
+                       <p className="pg-note-box__title" style={{ color: 'var(--pg-primary)' }}>DOSAGE GUIDE: EXTRA EMPHASIS</p>
+                       <p style={{ fontWeight: 600 }}>MGF research highlights the importance of the MECHANICAL window. For optimal results in satellite cell signaling, administration should occur immediately (within 30–60 minutes) following resistance training or mechanical loading of the target tissue.</p>
+                    </div>
+                  </>
                 )}
                 {product.slug === '5-amino-1mq-50mg' && (
                   <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Subcutaneous Protocol (2.0 mL = 25.0 mg/mL)</h3>
@@ -294,6 +459,14 @@ export default function ProtocolDetailPage() {
                   <>
                     <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Weekly Approach (1.0 mL = 2.0 mg/mL)</h3>
                     <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginBottom: '1rem' }}>Route: Subcutaneous | Frequency: Once weekly</p>
+                  </>
+                )}
+                {product.slug === 'cjc-1295-no-dac-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard / Gradual Approach (3.0 mL = ~1.67 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously (typically evening or upon waking). This 8+ week protocol uses a 3.0 mL dilution (~1.67 mg/mL) to ensure precise measurement of 100–300 mcg doses on standard insulin syringes.</p>
+                    </div>
                   </>
                 )}
                 {product.slug === 'ghrp-6-2mg' && (
@@ -332,40 +505,185 @@ export default function ProtocolDetailPage() {
                     </div>
                   </>
                 )}
-                {dosingPhases.length > 0 && (
-                  <table className="pg-dose-table">
-                    <thead>
-                      <tr>
-                        {dosingPhases[0]?.phase !== undefined && <th>Phase</th>}
-                        {dosingPhases[0]?.week !== undefined && <th>Week</th>}
-                        <th>{isWeekly ? "Weekly Dose" : "Daily Dose"}</th>
-                        {dosingPhases[0]?.units !== undefined && <th>Syringe Units (U-100)</th>}
-                        {dosingPhases[0]?.weekly_total !== undefined && <th>Weekly Total</th>}
-                        {dosingPhases[0]?.notes !== undefined && <th>Notes</th>}
-                        {showDosingVolume && dosingPhases[0]?.volume !== undefined && <th>Volume (mL)</th>}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {dosingPhases.map((phase, i) => (
-                        <tr key={i}>
-                          {phase.phase !== undefined && <td><strong>{phase.phase}</strong></td>}
-                          {phase.week !== undefined && <td><strong>{phase.week}</strong></td>}
-                          <td>{phase.dose}</td>
-                          {phase.units !== undefined && <td>{phase.units}</td>}
-                          {phase.weekly_total !== undefined && <td>{phase.weekly_total}</td>}
-                          {phase.notes !== undefined && <td>{phase.notes}</td>}
-                          {showDosingVolume && phase.volume !== undefined && <td>{phase.volume}</td>}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                {product.slug === 'll-37-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard / Gradual Approach (3.0 mL = ~1.67 mg/mL)</h3>
+                    <div className="pg-note-box" style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', marginBottom: 'var(--pg-space-6)' }}>
+                       <p className="pg-note-box__title" style={{ color: 'var(--pg-primary)' }}>DOSAGE GUIDE: EXTRA EMPHASIS</p>
+                       <p style={{ fontWeight: 600 }}>Adhere strictly to the reconstitution volume of 3.0 mL to ensure the unit measurements remain accurate for the 50 µg starting dose.</p>
+                    </div>
+                  </>
                 )}
+                {product.slug === 'nad-500mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = 166.7 mg/mL)</h3>
+                    <div className="pg-note-box" style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', marginBottom: 'var(--pg-space-6)' }}>
+                       <p className="pg-note-box__title" style={{ color: 'var(--pg-primary)' }}>DOSAGE GUIDE: TITRATION & CONCENTRATION</p>
+                       <p style={{ fontWeight: 600 }}>Frequency: Once Daily Subcutaneous Injection. This 16-week protocol uses a standardized 3.0 mL dilution (166.7 mg/mL) to ensure precise measurement of milligram doses on a U-100 syringe while employing gradual titration for improved cellular adaptation and tolerability.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'oxytocin-10mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~3.33 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This 12-week protocol uses a 3.0 mL dilution to ensure precise measurement of microgram doses on standard insulin syringes. Gradual titration is recommended to assess social and physiological response.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'pnc-27-30mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = 10 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This protocol uses a 3.0 mL dilution (10 mg/mL) to ensure precise measurement of small microgram doses (100–500 mcg) on standard insulin syringes. Gradual titration is recommended to assess individual cellular response.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'pe-22-28-10mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~3.33 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This 12–16 week protocol uses a 3.0 mL dilution for precise measurement of low microgram doses (~33.3 µg per unit) on standard insulin syringes.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'slu-pp-332-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Murine-Equivalent Protocol (3.0 mL = ~1.67 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-amber-subtle)', borderLeft: '4px solid var(--pg-amber)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 700, color: 'var(--pg-text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <span style={{ fontSize: '1.2rem' }}>⚠️</span> PRECLINICAL RESEARCH COMPOUND
+                      </p>
+                      <p style={{ margin: '0.5rem 0 0 0', fontSize: '0.95rem' }}>
+                        SLU-PP-332 has <strong>no human safety data</strong> as of November 2025. This educational protocol is extrapolated from published murine studies using intraperitoneal administration. No reputable sources support once-daily subcutaneous use for this compound.
+                      </p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'prostamax-20mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (2.0 mL = 10 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily intramuscularly. This educational protocol uses a practical 2.0 mL dilution (10 mg/mL) for clear insulin‑syringe measurements. Titrate gradually to support prostate tissue health through bioregulatory signaling.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'tb-500-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard / Gradual Approach (3.0 mL = ~1.67 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This schedule uses the largest practical dilution (3.0 mL) to keep per‑injection units ≥30 for excellent accuracy. Total weekly dose averages ~5 mg, consistent with research protocols[3][4].</p>
+                    </div>
+                  </>
+                )}
+                {product.slug === 'tesamorelin-5mg' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard FDA-Approved Protocol (2.5 mL = 2.0 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously, preferably in the evening to coincide with nocturnal GH release. The 2 mg daily dose is the standard FDA-approved regimen for HIV lipodystrophy. A one-week titration at 1 mg may improve tolerability before advancing to the full 2 mg dose.</p>
+                    </div>
+                  </>
+                )}
+                {product.slug?.includes('ss-31') && (
+                  <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)', marginTop: '1.5rem' }}>
+                    <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. SS-31 (elamipretide) is a cardiolipin-binding peptide that stabilizes mitochondrial electron transport. This protocol uses a concentrated {product.bacWaterAmount} reconstitution for single-syringe convenience during daily administration.</p>
+                  </div>
+                )}
+                {(() => {
+                  const standardPhases = dosingPhases.filter(p => p.phase?.startsWith('Standard:'));
+                  const advancedPhases = dosingPhases.filter(p => p.phase?.startsWith('Advanced:'));
+                  const extendedPhases = dosingPhases.filter(p => p.phase?.startsWith('Extended:'));
+                  const hasSplitPhases = standardPhases.length > 0 || advancedPhases.length > 0 || extendedPhases.length > 0;
 
-                {product.slug === 'mazdutide-5mg' && dosingPhases.length > 0 && (
-                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Once weekly subcutaneous injection. Titrate gradually per the schedule above to minimize gastrointestinal side effects and assess individual response.</p>
+                  if (hasSplitPhases) {
+                    return (
+                      <>
+                        {standardPhases.length > 0 && (
+                          <>
+                            <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>
+                              {product.slug === 'ghk-cu-50mg' ? 'Standard / Conservative Approach (3 mL = 16.67 mg/mL; 5 days/week)' : product.slug === 'hgh-191aa-10-iu' ? 'Standard / Gradual Titration (3 mL = ~1.11 mg/mL)' : product.slug?.includes('kpv') ? 'Standard / Gradual Approach (3 mL = ~3.33 mg/mL)' : product.slug === 'll-37-5mg' ? 'Standard / Gradual Approach (3.0 mL = ~1.67 mg/mL)' : product.slug === 'mazdutide-5mg' ? 'Standard / Gradual Titration (3.0 mL = ~1.67 mg/mL)' : product.slug === 'mazdutide-10mg' ? 'Standard / Gradual Titration (3.0 mL = ~3.33 mg/mL)' : 'Standard / Gradual Approach'}
+                            </h3>
+                            <DoseTable phases={standardPhases} prefix="Standard: " />
+                            {product.slug === 'ghk-cu-50mg' && (
+                              <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginTop: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-6)', borderRadius: 'var(--pg-radius-sm)' }}>
+                                <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily, 5 days per week subcutaneously. This gradual titration allows assessment of individual tolerance while maintaining practical injection volumes. For ≤10‑unit (≤0.10 mL) administrations, consider 30‑ or 50‑unit insulin syringes for improved readability.</p>
+                              </div>
+                            )}
+                            {product.slug === 'hgh-191aa-10-iu' && (
+                              <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginTop: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-6)', borderRadius: 'var(--pg-radius-sm)' }}>
+                                <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously, preferably at bedtime to mimic physiological GH secretion. Rotate injection sites to prevent lipoatrophy. This 8-week protocol represents a conservative approach with gradual dose escalation by approximately 100 mcg per week.</p>
+                              </div>
+                            )}
+                            {product.slug === 'll-37-5mg' && (
+                              <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginTop: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-6)', borderRadius: 'var(--pg-radius-sm)' }}>
+                                <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. For ≤10-unit (≤0.10 mL) administrations during early titration, consider 30- or 50-unit insulin syringes for improved readability.</p>
+                              </div>
+                            )}
+                            {product.slug === 'mazdutide-5mg' && (
+                              <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginTop: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-6)', borderRadius: 'var(--pg-radius-sm)' }}>
+                                <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. This 8+ week protocol uses substantial 3.0 mL dilution to ensure precise measurement of small milligram doses on standard insulin syringes.</p>
+                              </div>
+                            )}
+                            {product.slug === 'mazdutide-10mg' && (
+                              <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginTop: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-6)', borderRadius: 'var(--pg-radius-sm)' }}>
+                                <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once weekly subcutaneously. This schedule mirrors clinical trial protocols with gradual titration to improve tolerability.[1][2] The 3.0 mL dilution provides practical unit measurements for standard maintenance doses.</p>
+                              </div>
+                            )}
+                          </>
+                        )}
+                        {extendedPhases.length > 0 && (
+                          <div style={{ marginTop: '3rem', paddingTop: '2rem', borderTop: '1px solid var(--pg-border-subtle)' }}>
+                            <h3 style={{ marginTop: '0', marginBottom: '0.5rem', fontSize: '1.1rem' }}>
+                              Extended 12-Week Protocol (Optional)
+                            </h3>
+                            <DoseTable phases={extendedPhases} prefix="Extended: " />
+                            <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginTop: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-6)', borderRadius: 'var(--pg-radius-sm)' }}>
+                              <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--pg-text-primary)' }}>Note: The 12-week extension reaches higher daily doses (1000–1300 mcg) that have been explored in performance and metabolic research settings. These doses yield more significant physiological effects but also increase the potential for side effects. Further extension to 16 weeks (reaching 1700 mcg daily) may be considered in advanced protocols, though such aggressive regimens should be undertaken with appropriate monitoring.</p>
+                            </div>
+                          </div>
+                        )}
+                        {advancedPhases.length > 0 && (
+                          <div id={product.slug === 'ghk-cu-50mg' ? "alternative-protocol" : undefined} style={product.slug === 'ghk-cu-50mg' ? { marginTop: '3rem', paddingTop: '2rem', borderTop: '1px solid var(--pg-border-subtle)' } : undefined}>
+                            <h3 style={{ marginTop: product.slug === 'ghk-cu-50mg' ? '0' : '2rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>
+                              {product.slug === 'ghk-cu-50mg' ? 'Alternative Protocol (3 mL = 16.67 mg/mL; 3× weekly)' : product.slug === 'mazdutide-5mg' ? 'Advanced / High‑Dose Protocol (2.0 mL = 2.5 mg/mL)' : product.slug === 'mazdutide-10mg' ? 'Advanced / High‑Dose Protocol (2.0 mL = 5.0 mg/mL)' : 'Advanced / Extended Approach'}
+                            </h3>
+                            <DoseTable phases={advancedPhases} prefix="Advanced: " />
+                            {product.slug === 'ghk-cu-50mg' && (
+                              <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginTop: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-6)', borderRadius: 'var(--pg-radius-sm)' }}>
+                                <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: 2 mg three times per week (Mon/Wed/Fri).</p>
+                              </div>
+                            )}
+                            {product.slug === 'mazdutide-10mg' && (
+                              <div style={{ background: 'var(--pg-amber-subtle)', borderLeft: '4px solid var(--pg-amber)', padding: 'var(--pg-space-4)', marginTop: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-6)', borderRadius: 'var(--pg-radius-sm)' }}>
+                                <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--pg-text-primary)' }}><strong>Caution:</strong> High‑dose protocols (7.5–10 mg weekly) have been explored in phase 1b research but require careful monitoring and clinical oversight.[1] Doses above 6 mg increase the risk of gastrointestinal side effects. The 2.0 mL reconstitution provides higher concentration to reduce injection volume. For doses requiring &gt;3.0 mL total volume, split into two separate injections at different sites.</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        {product.slug?.includes('ss-31') && (
+                          <div style={{ background: 'var(--pg-amber-subtle)', borderLeft: '4px solid var(--pg-amber)', padding: 'var(--pg-space-4)', marginTop: '1rem', marginBottom: '1.5rem', borderRadius: 'var(--pg-radius-sm)' }}>
+                            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--pg-text-primary)' }}><strong>Note:</strong> Advanced dosing (15–20 mg/day) is based on short-term clinical trial protocols and should only be pursued under medical oversight. Doses above 10 mg require splitting into two separate subcutaneous injections at different sites.</p>
+                          </div>
+                        )}
+                      </>
+                    );
+                  }
+
+                  return dosingPhases.length > 0 && <DoseTable phases={dosingPhases} />;
+                })()} 
+
+
+                {product.slug === 'retatrutide-10mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. This schedule follows clinical trial protocols with 4-week titration steps to assess tolerance. For doses &gt;10 mg (Aggressive), split into two separate injections at different sites for better absorption.</p>
                 )}
-                {product.slug === 'mazdutide-10mg' && dosingPhases.length > 0 && (
-                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. This schedule mirrors clinical trial protocols with gradual titration to improve tolerability.</p>
+                {product.slug === 'retatrutide-20mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. This 20mg vial protocol uses 2.0 mL reconstitution for accurate unit measurements. For doses &gt;10 mg (Aggressive), split into two separate injections at different sites for better absorption.</p>
+                )}
+                {product.slug === 'retatrutide-30mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. This 30mg vial protocol uses 3.0 mL reconstitution for accurate unit measurements. For doses &gt;10 mg (Aggressive), split into two separate injections at different sites for better absorption.</p>
+                )}
+                {product.slug === 'retatrutide-5mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. This schedule follows clinical trial protocols with 4-week titration steps to assess tolerance. For doses &gt;5 mg, multiple vials must be reconstituted. Split volumes &gt;1.0 mL into two separate injections at different sites for better absorption.</p>
                 )}
                 {product.slug === 'bpc-157-5mg' && dosingPhases.length > 0 && (
                   <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
@@ -402,6 +720,34 @@ export default function ProtocolDetailPage() {
                     Frequency: Inject once daily subcutaneously. This 12-week schedule is designed for gradual bioregulation, allowing the body to adapt to the epigenetic resets signaled by the Lys-Glu-Asp-Ala tetrapeptide. Spacing cycles at least 4–6 months apart is standard for bioregulator research.
                   </p>
                 )}
+                {product.slug === 'mgf-5mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
+                    Frequency: Administer once daily subcutaneously. Best results are observed when administered immediately post-training to leverage endogenous mechanical signaling pathways.
+                  </p>
+                )}
+                {product.slug === 'nad-500mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
+                    Frequency: Once daily subcutaneous injection. Titrate gradually to assess individual tolerance. This 3.0 mL dilution ensures that even the starting 50 mg dose is easy to measure accurately on a standard insulin syringe.
+                  </p>
+                )}
+                {product.slug === 'pe-22-28-10mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Once daily subcutaneous injection. Titrate gradually to assess individual response. Replace vials every 4 weeks to maintain potency and sterility.</p>
+                )}
+                {product.slug === 'pt-141-10mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once daily subcutaneously. Titrate gradually per the 16-week schedule to assess tolerance and minimize side effects like nausea or flushing.</p>
+                )}
+                {(product.slug === 'selank-10mg' || product.slug === 'selank-5mg' || product.slug === 'semax-5mg') && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once daily subcutaneously. A common cycling pattern is 4 weeks on, 4 weeks off to prevent tachyphylaxis, though continuous daily use has been studied in clinical trials for up to 14 days with good tolerability.</p>
+                )}
+                {product.slug?.includes('semaglutide') && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. This gradual titration protocol improves tolerability and is consistent with FDA-approved dosing strategies for weight management.</p>
+                )}
+                {product.slug === 'survodutide-10mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. This schedule mirrors clinical trial protocols for BI 456906, employing gradual titration to minimize gastrointestinal effects while maximizing metabolic benefit.</p>
+                )}
+                {product.slug === 'prostamax-20mg' && dosingPhases.length > 0 && (
+                  <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once daily intramuscularly. For administrations ≤10 units (≤0.10 mL), consider 30‑ or 50‑unit insulin syringes for improved readability. Rotate injection sites among large muscle groups.</p>
+                )}
 
                 {product.concentrationMath && (
                   <div className="pg-note-box">
@@ -422,7 +768,10 @@ export default function ProtocolDetailPage() {
                 <ol className="pg-step-list">
                   {reconstitutionSteps.map((step, i) => (
                     <li key={i}>
-                      <div dangerouslySetInnerHTML={{ __html: step.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
+                      <div dangerouslySetInnerHTML={{ 
+                        __html: (typeof step === 'string' ? step : `${step.title}${step.description ? ' — ' + step.description : ''}`)
+                          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") 
+                      }} />
                     </li>
                   ))}
                 </ol>
@@ -439,7 +788,10 @@ export default function ProtocolDetailPage() {
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                         <polyline points="20 6 9 17 4 12"/>
                       </svg>
-                      <span dangerouslySetInnerHTML={{ __html: supply.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
+                      <span dangerouslySetInnerHTML={{ 
+                        __html: (typeof supply === 'string' ? supply : `${supply.title}${supply.description ? ' — ' + supply.description : ''}`)
+                          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") 
+                      }} />
                     </div>
                   ))}
                 </div>
@@ -543,15 +895,39 @@ export default function ProtocolDetailPage() {
                     </ul>
                   </div>
                 )}
+                {product.slug === 'pnc-27-30mg' && (
+                  <div className="pg-note-box" style={{ marginTop: "1.5rem" }}>
+                    <p className="pg-note-box__title">Dosing Protocol</p>
+                    <ul style={{ listStyleType: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                      <li><strong>Start:</strong> 100 mcg daily for 1–2 weeks; increase by ~100 mcg every 2 weeks as tolerated</li>
+                      <li><strong>Target:</strong> 300–500 mcg daily by Weeks 5–16</li>
+                      <li><strong>Frequency:</strong> Once per day (subcutaneous)</li>
+                      <li><strong>Cycle Length:</strong> 8–12 weeks; optional extension to 16 weeks</li>
+                      <li><strong>Timing:</strong> Any consistent time; rotate injection sites each dose</li>
+                    </ul>
+                  </div>
+                )}
                 {product.slug === 'livagen-20mg' && (
                   <div className="pg-note-box" style={{ marginTop: "1.5rem" }}>
                     <p className="pg-note-box__title">Dosing Protocol</p>
                     <ul style={{ listStyleType: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                      <li><strong>Start:</strong> 0.5 mg once daily for Weeks 1–2 (Tolerance)</li>
-                      <li><strong>Titrate:</strong> Incrementally increase dose every 2 weeks as tolerated</li>
-                      <li><strong>Target:</strong> 1.0–2.0 mg daily for Weeks 5–12</li>
+                      <li><strong>Start:</strong> 0.5 mg daily for 2 weeks; increase by ~0.25 mg every 2 weeks as tolerated</li>
+                      <li><strong>Target:</strong> 1.0–2.0 mg daily by Weeks 5–12</li>
                       <li><strong>Frequency:</strong> Once per day (subcutaneous)</li>
-                      <li><strong>Timing:</strong> Morning administration preferred; rotate injection sites</li>
+                      <li><strong>Cycle Length:</strong> 8–12 weeks; typical cycles spaced 4–6 months apart</li>
+                      <li><strong>Timing:</strong> Any consistent time daily; rotate injection sites each dose</li>
+                    </ul>
+                  </div>
+                )}
+                {product.slug === 'slu-pp-332-5mg' && (
+                  <div className="pg-note-box" style={{ marginTop: "1.5rem" }}>
+                    <p className="pg-note-box__title">Murine Research Protocol</p>
+                    <ul style={{ listStyleType: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                      <li><strong>Phase 1:</strong> 1250 mcg daily (625 mcg BID) for Weeks 1–2</li>
+                      <li><strong>Phase 2:</strong> 2500 mcg daily (1250 mcg BID) for Weeks 3–8</li>
+                      <li><strong>Frequency:</strong> Twice daily (BID) — mirrors preclinical murine dosing</li>
+                      <li><strong>Route:</strong> Intraperitoneal (as used in published research)</li>
+                      <li><strong>Vial Duration:</strong> One 5 mg vial lasts 2–4 days at research doses</li>
                     </ul>
                   </div>
                 )}
@@ -588,13 +964,36 @@ export default function ProtocolDetailPage() {
                 <h2><MapPin className="pg-section-icon" /> Important Notes</h2>
                 <ul>
                   {importantNotes.map((note, i) => (
-                    <li key={i} dangerouslySetInnerHTML={{ __html: note.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
+                    <li key={i} dangerouslySetInnerHTML={{ 
+                      __html: (typeof note === 'string' ? note : `${note.title}${note.description ? ' — ' + note.description : ''}`)
+                        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") 
+                    }} />
                   ))}
                 </ul>
               </section>
             )}
 
-            {/* 8. How This Works (Mechanism) */}
+            {/* 8. Detailed Research Protocol */}
+            {product.protocol && (
+              <section id="research-protocol" className="pg-protocol-section">
+                <h2><Activity className="pg-section-icon" /> Detailed Research Protocol</h2>
+                <div 
+                  className="pg-protocol-markdown prose prose-sm max-w-none dark:prose-invert"
+                  dangerouslySetInnerHTML={{ 
+                    __html: product.protocol
+                      .replace(/\n\n/g, "</p><p>")
+                      .replace(/\n/g, "<br />")
+                      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+                      .replace(/^# (.*$)/gm, "<h3>$1</h3>")
+                      .replace(/^## (.*$)/gm, "<h4>$1</h4>")
+                      .replace(/^- (.*$)/gm, "<li>$1</li>")
+                      .replace(/(<li>.*<\/li>)/gs, "<ul>$1</ul>")
+                  }} 
+                />
+              </section>
+            )}
+
+            {/* 9. How This Works (Mechanism) */}
             {product.mechanism && (
               <section id="how-it-works" className="pg-protocol-section">
                 <h2><Beaker className="pg-section-icon" /> How It Works</h2>
@@ -617,7 +1016,20 @@ export default function ProtocolDetailPage() {
                         Potential Benefits (Preclinical)
                       </p>
                       <ul>
-                        {benefits.map((b, i) => <li key={i}>{b}</li>)}
+                        {benefits.map((b, i) => (
+                          <li key={i}>
+                            {typeof b === 'string' ? (
+                              <span dangerouslySetInnerHTML={{ __html: b.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
+                            ) : (
+                              <>
+                                <strong dangerouslySetInnerHTML={{ __html: b.title.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
+                                {b.description && (
+                                  <> — <span dangerouslySetInnerHTML={{ __html: b.description.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} /></>
+                                )}
+                              </>
+                            )}
+                          </li>
+                        ))}
                       </ul>
                     </div>
                   )}
@@ -628,7 +1040,20 @@ export default function ProtocolDetailPage() {
                         Risks &amp; Limitations
                       </p>
                       <ul>
-                        {sideEffects.map((s, i) => <li key={i}>{s}</li>)}
+                        {sideEffects.map((s, i) => (
+                          <li key={i}>
+                            {typeof s === 'string' ? (
+                              <span dangerouslySetInnerHTML={{ __html: s.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
+                            ) : (
+                              <>
+                                <strong dangerouslySetInnerHTML={{ __html: s.title.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
+                                {s.description && (
+                                  <> — <span dangerouslySetInnerHTML={{ __html: s.description.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} /></>
+                                )}
+                              </>
+                            )}
+                          </li>
+                        ))}
                       </ul>
                     </div>
                   )}
@@ -663,9 +1088,17 @@ export default function ProtocolDetailPage() {
                 <ol>
                   {references.map((ref, i) => (
                     <li key={i} style={{ marginBottom: "var(--pg-space-4)" }}>
-                      <strong>{ref.title}</strong>
-                      {ref.description && <span> — {ref.description}</span>}
-                      {ref.url && (
+                      {typeof ref === 'string' ? (
+                        <span dangerouslySetInnerHTML={{ __html: ref.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
+                      ) : (
+                        <>
+                          <strong dangerouslySetInnerHTML={{ __html: ref.title.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} />
+                          {ref.description && (
+                            <> — <span dangerouslySetInnerHTML={{ __html: ref.description.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>") }} /></>
+                          )}
+                        </>
+                      )}
+                      {typeof ref !== 'string' && ref.url && (
                         <>
                           {" "}
                           <a

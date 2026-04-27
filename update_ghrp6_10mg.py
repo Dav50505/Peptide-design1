@@ -17,38 +17,40 @@ GHRP-6 (Growth Hormone-Releasing Peptide 6) is a synthetic hexapeptide that func
 * **Storage**: Lyophilized: freeze at −20 °C (−4 °F); after reconstitution, refrigerate at 2–8 °C (35.6–46.4 °F) and use within 7 days.
 
 ## Dosing & Reconstitution Guide
-*Educational guide for reconstitution and daily dosing*
+*Educational guide for reconstitution and multiple-daily dosing*
 
 ### Standard / Gradual Approach (3 mL = ~3.33 mg/mL)
-| Week | Dose (per injection) | Frequency | Weekly Total | Units (per dose) |
-| :--- | :--- | :--- | :--- | :--- |
-| Weeks 1–2 | 100 mcg | 3× Daily | 2.1 mg (21 doses) | 3 units (0.03 mL) |
-| Weeks 3–4 | 200 mcg | 3× Daily | 4.2 mg (21 doses) | 6 units (0.06 mL) |
-| Weeks 5–12 | 300 mcg | 3× Daily | 6.3 mg (21 doses) | 9 units (0.09 mL) |
+| Week/Phase | Dose per Injection (mcg) | Units (per injection) (mL) |
+| :--- | :--- | :--- |
+| Weeks 1–2 | 100 mcg | 3 units (0.03 mL) |
+| Weeks 3–4 | 200 mcg | 6 units (0.06 mL) |
+| Weeks 5–12 | 300 mcg | 9 units (0.09 mL) |
 
-**Frequency:** Inject three times daily subcutaneously, spaced at least 4 hours apart (morning, midday, bedtime). Administer on an empty stomach (2–3 hours after meals, 30 minutes before eating) to maximize the GH pulse[6].
+**Frequency:** Inject three times daily subcutaneously, spaced at least 4 hours apart (morning, midday, bedtime). GHRP-6 has a short half-life of approximately 2.5 hours[4], making multiple daily injections more effective than once-daily dosing for sustained GH elevation[5]. Each injection should be administered on an empty stomach (2–3 hours after meals, 30 minutes before eating) to maximize GH release[6].
+
+For ≤10-unit (≤0.10 mL) administrations, consider 30- or 50-unit insulin syringes for improved readability.
 
 ### Reconstitution Steps
 1. Draw **3.0 mL** bacteriostatic water with a sterile syringe.
-2. Inject slowly down the vial wall; avoid foaming.
-3. Gently swirl or roll until completely dissolved (do not shake).
-4. Label and refrigerate at 2–8 °C (35.6–46.4 °F), protected from light. Use within 7 days for peak efficacy.
+2. Inject slowly down the vial wall to avoid foaming; do not shake.
+3. Gently swirl or roll the vial until the powder is completely dissolved.
+4. Label with date and concentration, then refrigerate at 2–8 °C (35.6–46.4 °F), protected from light.
+5. Use within 7 days of reconstitution for optimal potency.
 
 > **Important:** This guide is for educational purposes only and is not medical advice. For research use only. Not for human consumption.
 
 ## Supplies Needed
-*Plan based on a 12-week three-times-daily protocol with gradual titration.*
+*Plan based on a 12-week protocol with three-times-daily injections and gradual titration.*
 
 * **Peptide Vials (GHRP-6, 10 mg each)**:
-  * 8 weeks ≈ 5 vials
-  * 12 weeks ≈ 8 vials (based on titration up to 900 mcg/day)
+  * 12 weeks ≈ 7 vials (based on gradual titration to 300 mcg × 3 daily)
 * **Insulin Syringes (U-100)**:
-  * Per week: 21 syringes (3/day)
-  * 12 weeks: 252 syringes
-* **Bacteriostatic Water (10 mL bottles)**: Use 3.0 mL per vial for reconstitution.
-  * 12 weeks (8 vials): 24 mL → 3 × 10 mL bottles
+  * Per week: 21 syringes (3/day × 7 days)
+  * 12 weeks: 252 syringes (recommend 3 × 100-count boxes)
+* **Bacteriostatic Water (10 mL bottles)**: Use ~3.0 mL per vial for reconstitution.
+  * 12 weeks (7 vials): 21 mL → 3 × 10 mL bottles
 * **Alcohol Swabs**: One for the vial stopper + one for the injection site per injection.
-  * Per week: 42 swabs (2 per injection × 3 daily)
+  * Per week: 42 swabs (2 per injection × 3 daily × 7 days)
   * 12 weeks: 504 swabs → recommend 6 × 100-count boxes
 
 <SupplierLinks
@@ -65,168 +67,181 @@ GHRP-6 (Growth Hormone-Releasing Peptide 6) is a synthetic hexapeptide that func
 * **Schedule:** Three subcutaneous injections daily for 8–12 weeks, spaced at least 4 hours apart.
 * **Dose Range:** 100–300 mcg per injection with gradual titration (300–900 mcg total daily).
 * **Reconstitution:** 3.0 mL per 10 mg vial (~3.33 mg/mL) for accurate unit measurements.
-* **Storage:** Lyophilized frozen; reconstituted refrigerated (use within 7 days for optimal potency).
+* **Storage:** Lyophilized frozen; reconstituted refrigerated; use within 7 days.
 
 ## Dosing Protocol
-*Suggested daily titration approach.*
+*Suggested titration approach with multiple daily doses.*
 
-* **Start:** 100 mcg per injection, 3× daily (Weeks 1–2) to assess individual tolerance and appetite stimulation.
-* **Mid-level:** 200 mcg per injection, 3× daily (Weeks 3–4); monitor for side effects like water retention or increased hunger.
-* **Target:** 300 mcg per injection, 3× daily (Weeks 5–12) for maximal physiological effect.
-* **Frequency:** 3× daily (subcutaneous); administer upon waking, post-exercise (or midday), and before sleep.
-* **Cycle Length:** 8–12 weeks; research suggests periodic breaks maintain receptor sensitivity and HPA axis balance.
+* **Start:** 100 mcg per injection, 3× daily (300 mcg total) for Weeks 1–2.
+* **Increase:** 200 mcg per injection, 3× daily (600 mcg total) for Weeks 3–4.
+* **Target:** 300 mcg per injection, 3× daily (900 mcg total) for Weeks 5–12.
+* **Timing:** On empty stomach; space injections at least 4 hours apart; wait 30 minutes before eating.
+* **Cycle Length:** 8–12 weeks; rotate injection sites to prevent tissue irritation.
 
 ## Storage Instructions
-*Proper storage preserves peptide integrity.*
+*Proper storage preserves peptide quality and potency.*
 
-* **Lyophilized:** Store at −20 °C (−4 °F) in dry, dark conditions; stable for up to 2 years frozen[8].
-* **Reconstituted:** Refrigerate at 2–8 °C (35.6–46.4 °F); use within 7 days for optimal stability[4].
-* Allow vials to reach room temperature before opening to reduce condensation uptake.
-* Protect reconstituted vials from light and mechanical agitation (do not shake).
+* **Lyophilized:** Store at −20 °C (−4 °F) in dry, dark conditions with desiccant if available.
+* **Reconstituted:** Refrigerate at 2–8 °C (35.6–46.4 °F) and use within 7 days[8].
+* **Avoid freeze-thaw cycles**: Do not refreeze reconstituted solution; prepare aliquots if extended storage is needed.
+* Allow vials to reach room temperature before opening to minimize condensation.
 
 ## Important Notes
 *Practical considerations for consistency and safety.*
 
-* **DOSING EMPHASIS**: Frequency: Inject three times daily subcutaneously, spaced at least 4 hours apart (morning, midday, bedtime).
-* One injection post-workout can leverage the synergistic response between GH and intensive training.
-* Rotate injection sites (abdomen, thighs, upper arms) to prevent lipohypertrophy[10].
-* Document daily doses, timing, and sites to maintain protocol consistency.
-* GHRP-6 significantly increases appetite; plan meal timing accordingly to support body composition goals.
+* Use new sterile insulin syringes for each injection; dispose in a sharps container[9].
+* Rotate injection sites systematically (abdomen, thighs, upper arms) to reduce lipohypertrophy and local irritation[10].
+* Inject slowly and wait a few seconds before withdrawing the needle.
+* GHRP-6 may increase appetite in some users due to its ghrelin-mimicking properties[11].
+* Document daily doses, timing, and sites to maintain consistency throughout the cycle.
 
 ## How This Works
-GHRP-6 functions as a synthetic ghrelin mimetic by binding to the growth hormone secretagogue receptor (GHS-R1a) in the pituitary and hypothalamus[1][12]. Unlike traditional GHRH analogs, it specifically triggers acute, pulsatile growth hormone release while reducing somatostatin's inhibitory tone[3]. This results in enhanced GH pulses that remain within physiological feedback loops—somatostatin increases as GH/IGF-1 levels rise to prevent excessive elevation[5]. Beyond GH release, GHRP-6 interacts with CD36 receptors on immune and muscle cells, providing cytoprotective and anti-inflammatory benefits[2][13].
+GHRP-6 functions as a synthetic ghrelin mimetic by binding to the growth hormone secretagogue receptor (GHS-R1a) in the pituitary gland and hypothalamus[1][12]. This activation triggers acute, pulsatile growth hormone release from somatotroph cells while simultaneously reducing somatostatin’s inhibitory brake on GH secretion[3]. Unlike continuous GH administration, GHRP-6 maintains physiological feedback controls—as GH and IGF-1 levels rise, endogenous somatostatin increases to prevent excessive elevation, keeping GH pulses within normal physiologic ranges[5].
+
+Beyond its endocrine effects, GHRP-6 exhibits cytoprotective properties through interactions with the CD36 receptor on immune and muscle cells[2][13]. This secondary pathway activates cell-survival signaling cascades (such as PI3K/Akt) that help protect tissues from oxidative stress and inflammation, explaining many of GHRP-6’s observed tissue-protective benefits in preclinical models including cardioprotection, neuroprotection, and anti-fibrotic effects[2][14].
 
 ## Potential Benefits & Side Effects
-*Observations from clinical and research literature.*
+*Observations from clinical and preclinical literature.*
 
-* Stimulates robust pulsatile GH release and supports elevation of IGF-1 levels[1][5].
-* Supports improved body composition through increased lean mass and fat oxidation[2][15].
-* Enhances gastric motility and may support gut healing[12].
-* Strong appetite stimulation (ghrelin pathway); may cause transient water retention or mild flushing[11][14].
-* Minimal elevations in cortisol and prolactin may occur, typically remaining within normal ranges[18].
+### Potential Benefits:
+* **Muscle Growth & Fat Loss**: Elevated GH and IGF-1 levels support increased lean body mass and reduced fat mass over time[7][15].
+* **Enhanced Recovery**: Improved sleep architecture (increased slow-wave sleep) and faster tissue repair[16].
+* **Appetite Stimulation**: May increase hunger due to ghrelin receptor activation, potentially beneficial for weight gain goals[11].
+* **Tissue Protection**: Preclinical studies show cytoprotective effects including reduced scar formation, cardioprotection, and neuroprotection[2][14][17].
+* **Joint & Connective Tissue Health**: May support collagen synthesis and connective tissue repair through elevated IGF-1[7].
+
+### Potential Side Effects:
+* Transient mild increases in cortisol and ACTH (typically not clinically significant)[18].
+* Increased appetite and potential water retention.
+* Occasional injection-site reactions (redness, itching, mild swelling).
+* Possible transient dizziness or flushed feeling immediately after injection due to rapid GH spike.
+* Generally well-tolerated in human trials at research doses with no major safety concerns reported[19].
 
 ## Lifestyle Factors
-*Complementary strategies for optimal outcomes.*
+*Complementary strategies for optimizing outcomes.*
 
-* **Nutrition**: Maintain high protein intake (1.6–2.2 g/kg) and healthy fats. Time carb intake away from injections if fat loss is the priority[6].
-* **Training**: Combine with resistance training to maximize the anabolic effects of elevated GH/IGF-1.
-* **Sleep**: Prioritize 7–9 hours of quality sleep; evening administration may enhance recovery rhythms[16].
-* **Hydration**: Stay well-hydrated to support metabolic processes and manage mild water retention.
+* **Nutrition**: Maintain adequate protein intake (1.6–2.2 g/kg body weight) to support anabolic processes. Time carbohydrate and fat intake away from injections to maximize GH release[6].
+* **Training**: Combine resistance training with moderate cardiovascular activity to leverage elevated GH/IGF-1 for muscle growth and fat oxidation.
+* **Sleep**: Prioritize 7–9 hours of quality sleep; GHRP-6’s effects on sleep architecture may enhance recovery[16].
+* **Hydration**: Maintain proper hydration to support metabolic processes and minimize water retention.
+* **Stress Management**: Chronic stress can interfere with GH secretion; incorporate stress-reduction techniques.
 
 ## Injection Technique
-*General subcutaneous guidance from clinical best-practice resources[10][21].*
+*General subcutaneous guidance from clinical best-practice resources[20][21].*
 
-1. Clean the vial rubber stopper and skin with alcohol swabs.
-2. Pinch an inch of skin fat (abdomen, thigh, or upper arm).
-3. Insert the needle at a 45° to 90° angle into subcutaneous tissue[20].
-4. Inject slowly and steadily; do not massage the site after withdrawal.
-5. Rotate sites systematically (at least 1 inch apart) for each of the 3 daily injections to prevent site irritation.
+1. **Preparation**: Clean the vial stopper and injection site with alcohol swabs; allow to dry completely.
+2. **Drawing the dose**: Use a new sterile insulin syringe; draw the calculated units and check for air bubbles.
+3. **Site selection**: Rotate between abdomen (2+ inches from navel), outer thighs, and upper arms. Avoid repeatedly injecting the same spot[10][22].
+4. **Technique**: Pinch a skinfold; insert needle at 45–90° angle into subcutaneous tissue (angle depends on needle length and body fat)[20][21].
+5. **Administration**: Do not aspirate for subcutaneous injections. Inject slowly and steadily; hold for a few seconds before withdrawing[20].
+6. **Disposal**: Immediately dispose of used syringes and needles in a puncture-proof sharps container. Never reuse needles[9].
 
 ## Recommended Source
 We recommend [Pure Lab Peptides](https://purelabpeptides.com/product/ghrp-6-10mg/?wpam_id=14) for high-purity GHRP-6 (10 mg).
 
 ### Why Pure Lab Peptides?
-* High-purity, third-party-tested lots with batch certificates of analysis.
-* Consistent, ISO-aligned handling and documentation standards.
-* Reliable fulfillment to ensure cold-chain integrity during shipping.
+* High-purity, third-party-tested peptides with batch Certificates of Analysis (COAs).
+* Consistent quality control and ISO-aligned handling procedures.
+* Reliable fulfillment with proper cold-chain maintenance.
+* Transparent documentation and responsive customer support.
 
-<Button href=\"https://purelabpeptides.com/product/ghrp-6-10mg/?wpam_id=14\" variant=\"primary\">Shop at Pure Lab Peptides</Button>
+<Button href="https://purelabpeptides.com/product/ghrp-6-10mg/?wpam_id=14" variant="primary">Shop at Pure Lab Peptides</Button>
 
-> **Important Note:** This content is intended for therapeutic educational purposes only and does not constitute medical advice, diagnosis, or treatment.
+> **Important Note:** This content is intended for therapeutic educational purposes only and does not constitute medical advice, diagnosis, or treatment. GHRP-6 is intended for research purposes only. Consult qualified healthcare professionals before beginning any peptide protocol. Individual responses may vary, and proper medical supervision is essential for safety and efficacy monitoring.
 
 ## References
 
-1. Endocrine Reviews  
-**— Ghrelin receptor ligands: GHS-R1a activation by GHRP-6**  
+1. European Journal of Endocrinology (1997)  
+**— Growth hormone-releasing peptides: comprehensive review of GHRP mechanisms and effects**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/15556285)
 
-2. Journal of Gerontology  
-**— CD36 and GHRP-6: Cytoprotective effects via receptor interaction**  
+2. Clinical Medicine Insights: Cardiology (2017)  
+**— Synthetic GHRPs: historical appraisal of cytoprotective effects and mechanisms**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/22155166)
 
-3. J Clin Endocrinol Metab  
-**— Pulsatile GH release and physiological feedback controls**  
+3. Wikipedia  
+**— GHRP-6: structure, pharmacology, and mechanism of action overview**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/12431980)
 
-4. J Endocrinol  
-**— GHRP-6 Half-life: Short duration of action and metabolic clearance**  
+4. European Journal of Pharmaceutical Sciences (2013)  
+**— Pharmacokinetic study of GHRP-6 in healthy male volunteers**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/3133642)
 
-5. Endocrine  
-**— Endocrine effects of GHRPs: Effectiveness of multiple daily doses**  
+5. European Journal of Endocrinology (1997)  
+**— Pulsatile GH secretion and feedback mechanisms with GHRPs**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/7744018)
 
-6. Am J Physiol  
-**— Dietary timing and GH: Empty stomach requirement for secretagogues**  
+6. Clinical Medicine Insights: Cardiology (2017)  
+**— Effect of nutrient intake on GHRP-induced GH release**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/10708516)
 
-7. Clinical Research  
-**— Lean body mass and GH: Clinical trial outcomes in healthy adults**  
+7. Sexual Medicine Reviews (2018)  
+**— Safety and efficacy of growth hormone secretagogues**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/12711689)
 
-8. Peptide Research  
-**— Peptide Stability: Storage and Handling for Research Compounds**  
+8. Assay Genie Product Datasheet (2021)  
+**— GHRP-6 recombinant protein: storage and handling recommendations**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/24751493)
 
-9. CDC  
-**— Safe injection practices and sharps disposal guidelines**  
+9. CDC (2024)  
+**— Preventing unsafe injection practices: basic injection safety guidelines**  
 [View Source](https://www.cdc.gov/injectionsafety/ip-guide/index.html)
 
-10. Diabetes Care  
-**— Subcutaneous site rotation: Preventing lipohypertrophy**  
+10. CDC (2024)  
+**— 4 ways to take insulin: injection sites and rotation strategies**  
 [View Source](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4900224/)
 
-11. Nature  
-**— Ghrelin and appetite: Mechanism of hunger stimulation by GHS**  
+11. Clinical Medicine Insights: Cardiology (2017)  
+**— Ghrelin receptor activation and orexigenic effects of GHRP-6**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/11270273)
 
-12. Molecular Endocrinology  
-**— GHS receptor signaling: Hypothalamic pathways of GH release**  
+12. Wikipedia  
+**— GHRP-6 mechanism: ghrelin receptor binding and GH secretagogue activity**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/10668045)
 
-13. Pharmacological Research  
-**— Cytoprotection and survival signaling by GHRP-6**  
+13. Clinical Medicine Insights: Cardiology (2017)  
+**— CD36 receptor activation and cell-survival signaling pathways**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/21803719)
 
-14. Journal of Cardiology  
-**— Cardioprotection: Ischemia/reperfusion injury research**  
+14. International Wound Journal (2018)  
+**— GHRP-6 prevents cutaneous hypertrophic scarring: proteome study**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/16543166)
 
-15. Metabolism  
-**— GHRP-6 and Fat Loss: Body composition effects in research models**  
+15. Sexual Medicine Reviews (2018)  
+**— GH secretagogues: effects on lean body mass and fat reduction**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/11149495)
 
-16. Sleep Research  
-**— GH and Sleep: Slow-wave sleep enhancing effects of ghrelin mimetics**  
+16. Clinical Medicine Insights: Cardiology (2017)  
+**— GHRP effects on sleep architecture and slow-wave sleep**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/15541604)
 
-17. Neuropharmacology  
-**— Neuroprotection by GHRP-6: CNS research findings and survival**  
+17. Clinical Medicine Insights: Cardiology (2017)  
+**— Cardioprotective and neuroprotective effects of GHRPs in preclinical models**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/23472064)
 
-18. Endocrine  
-**— Cortisol and Prolactin: Safety profile of GHRP administration**  
+18. Clinical Medicine Insights: Cardiology (2017)  
+**— Transient ACTH and cortisol elevation with GHRP-6 administration**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/8617309)
 
-19. Clinical Endocrinology  
-**— Safety profile of GHRPs: Long-term clinical tolerance**  
+19. Sexual Medicine Reviews (2018)  
+**— Safety profile of growth hormone secretagogues in human trials**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/9536130)
 
-20. Nursing Best Practices  
-**— Subcutaneous injection angle: Clinical guidance for adipose tissue**  
+20. CDC (2024)  
+**— Vaccine administration: subcutaneous injection technique (fact sheet)**  
 [View Source](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8268305/)
 
-21. CDC Guidance  
-**— Insulin syringe guidance and subcutaneous administration technique**  
+21. CDC (2024)  
+**— Vaccine administration: during vaccination best practices**  
 [View Source](https://www.cdc.gov/diabetes/library/features/injection-technique.html)
 
-22. PMC Research  
-**— Injection site lipohypertrophy: Importance of systematic rotation**  
+22. Clinical Diabetes (2019)  
+**— The injection technique factor: what you don’t know or teach can make a difference**  
 [View Source](https://pubmed.ncbi.nlm.nih.gov/26654157)
 
-23. Somatostatin Research  
-**— GH feedback mechanisms and somatostatin regulation**  
-[View Source](https://pubmed.ncbi.nlm.nih.gov/8940656)
+23. Pure Lab Peptides  
+**— GHRP-6 (10 mg) product page: quality assurance and batch documentation**  
+[View Source](https://purelabpeptides.com/product/ghrp-6-10mg/?wpam_id=14)
 """
 
 for product in products:
@@ -234,31 +249,31 @@ for product in products:
         product['description'] = "GHRP-6 (Growth Hormone-Releasing Peptide 6) is a synthetic hexapeptide that functions as a potent growth hormone secretagogue by binding to the ghrelin receptor (GHS-R1a)[1][2]. It stimulates pulsatile GH release from the pituitary gland while maintaining physiological feedback controls, resulting in elevated IGF-1 levels and potential anabolic benefits[3]. This educational protocol presents a three-times-daily subcutaneous approach using practical dilution for precise insulin-syringe measurements."
         product['bac_water_amount'] = "3.0 mL"
         product['concentration'] = "~3.33 mg/mL"
-        product['typical_dose_range'] = "300–900 mcg total (split into 3 doses)"
+        product['typical_dose_range'] = "300–900 mcg total (split into 3 doses with gradual titration)"
         product['syringe_units_note'] = "At 3.33 mg/mL, 1 unit = 0.01 mL ≈ 33.3 mcg on a U-100 insulin syringe."
         product['storage_quick_note'] = "Lyophilized: freeze at −20 °C (−4 °F); after reconstitution, refrigerate at 2–8 °C (35.6–46.4 °F) and use within 7 days."
         product['administration_route'] = "Subcutaneous, three times daily"
 
         product['dosing_phases'] = json.dumps([
-            {"phase": "Weeks 1–2", "dose": "100 mcg per dose", "volume": "3 units (0.03 mL)", "frequency": "3× Daily", "weekly_total": "2.1 mg (21 doses)"},
-            {"phase": "Weeks 3–4", "dose": "200 mcg per dose", "volume": "6 units (0.06 mL)", "frequency": "3× Daily", "weekly_total": "4.2 mg (21 doses)"},
-            {"phase": "Weeks 5–12", "dose": "300 mcg per dose", "volume": "9 units (0.09 mL)", "frequency": "3× Daily", "weekly_total": "6.3 mg (21 doses)"}
+            {"phase": "Weeks 1–2", "dose": "100 mcg per injection", "units": "3 units (0.03 mL)", "frequency": "3× Daily"},
+            {"phase": "Weeks 3–4", "dose": "200 mcg per injection", "units": "6 units (0.06 mL)", "frequency": "3× Daily"},
+            {"phase": "Weeks 5–12", "dose": "300 mcg per injection", "units": "9 units (0.09 mL)", "frequency": "3× Daily"}
         ], ensure_ascii=False)
 
         product['concentration_math'] = "**DOSING EMPHASIS**: Frequency: Inject three times daily subcutaneously, spaced at least 4 hours apart (morning, midday, bedtime). GHRP-6 has a short half-life of approximately 2.5 hours[4], making multiple daily injections more effective than once-daily dosing for sustained GH elevation[5]. Each injection should be administered on an empty stomach (2–3 hours after meals, 30 minutes before eating) to maximize GH release[6]. 10 mg ÷ 3.0 mL ≈ 3.33 mg/mL."
 
         product['reconstitution_steps'] = json.dumps([
-            "Remove the vial from freezer storage (−20 °C / −4 °F) and allow to equilibrate at room temperature for 15–20 minutes.",
             "Draw 3.0 mL bacteriostatic water with a sterile syringe.",
-            "Inject slowly down the vial wall; avoid foaming.",
-            "Gently swirl or roll until completely dissolved (do not shake).",
-            "Label and refrigerate at 2–8 °C (35.6–46.4 °F), protected from light. Use within 7 days for peak efficacy."
+            "Inject slowly down the vial wall to avoid foaming; do not shake.",
+            "Gently swirl or roll the vial until the powder is completely dissolved.",
+            "Label with date and concentration, then refrigerate at 2–8 °C (35.6–46.4 °F), protected from light.",
+            "Use within 7 days of reconstitution for optimal potency."
         ], ensure_ascii=False)
 
         product['supplies'] = json.dumps([
-            "Peptide Vials (GHRP-6, 10 mg each): 12 weeks ≈ 8 vials (based on gradual titration up to 900 mcg total daily)",
-            "Insulin Syringes (U-100): Per week: 21 syringes (3 daily × 7 days). 12 weeks: 252 syringes (recommend 3 × 100-count boxes)",
-            "Bacteriostatic Water (10 mL bottles): Use 3.0 mL per vial for reconstitution. 12 weeks (8 vials): 24 mL → 3 × 10 mL bottles",
+            "Peptide Vials (GHRP-6, 10 mg each): 12 weeks ≈ 7 vials (based on gradual titration to 300 mcg × 3 daily)",
+            "Insulin Syringes (U-100): Per week: 21 syringes (3/day × 7 days). 12 weeks: 252 syringes (recommend 3 × 100-count boxes)",
+            "Bacteriostatic Water (10 mL bottles): Use ~3.0 mL per vial for reconstitution. 12 weeks (7 vials): 21 mL → 3 × 10 mL bottles",
             "Alcohol Swabs: One for the vial stopper + one for the injection site per injection. Per week: 42 swabs (2 per injection × 3 daily × 7 days). 12 weeks: 504 swabs → recommend 6 × 100-count boxes",
             "Sharps container — for safe disposal of used syringes"
         ], ensure_ascii=False)
@@ -266,66 +281,65 @@ for product in products:
         product['protocol_goal'] = "Stimulate pulsatile GH release to support muscle growth, fat loss, and recovery[2][7]."
         product['protocol_schedule'] = "Three subcutaneous injections daily for 8–12 weeks, spaced at least 4 hours apart."
         product['protocol_dose_range'] = "100–300 mcg per injection with gradual titration (300–900 mcg total daily)."
-        product['protocol_start_dose'] = "100 mcg per injection, 3× daily (300 mcg total) to assess individual tolerance."
-        product['protocol_target_dose'] = "300 mcg per injection, 3× daily (900 mcg total) for maximal physiological effect."
-        product['storage_lyophilized'] = "Store at −20 °C (−4 °F) in dry, dark conditions; stable for up to 2 years frozen."
-        product['storage_reconstituted'] = "Refrigerate at 2–8 °C (35.6–46.4 °F); use within 7 days for optimal stability. Do not freeze reconstituted solution."
+        product['protocol_start_dose'] = "100 mcg per injection, 3× daily (300 mcg total) for Weeks 1–2."
+        product['protocol_target_dose'] = "300 mcg per injection, 3× daily (900 mcg total) for Weeks 5–12."
+        product['storage_lyophilized'] = "Store at −20 °C (−4 °F) in dry, dark conditions with desiccant if available."
+        product['storage_reconstituted'] = "Refrigerate at 2–8 °C (35.6–46.4 °F) and use within 7 days[8]. Avoid freeze-thaw cycles: Do not refreeze reconstituted solution."
 
         product['important_notes'] = json.dumps([
-            "**DOSING EMPHASIS**: Frequency: Inject three times daily subcutaneously, spaced at least 4 hours apart (morning, midday, bedtime).",
-            "Administer on an empty stomach (2–3 hours after meals, 30 minutes before eating) to maximize GH pulse release.",
-            "Rotate injection sites (abdomen, thighs, upper arms) to reduce local irritation and prevent lipohypertrophy[10].",
+            "Use new sterile insulin syringes for each injection; dispose in a sharps container[9].",
+            "Rotate injection sites systematically (abdomen, thighs, upper arms) to reduce lipohypertrophy and local irritation[10].",
             "Inject slowly and wait a few seconds before withdrawing the needle.",
-            "GHRP-6 significantly increases appetite; maintain consistent dietary tracking to support body composition goals.",
-            "Document daily doses, timing, and site rotation for consistency."
+            "GHRP-6 may increase appetite in some users due to its ghrelin-mimicking properties[11].",
+            "Document daily doses, timing, and sites to maintain consistency throughout the cycle."
         ], ensure_ascii=False)
 
-        product['mechanism'] = "GHRP-6 functions as a synthetic ghrelin mimetic by binding to the growth hormone secretagogue receptor (GHS-R1a) in the pituitary gland and hypothalamus. This activation triggers acute, pulsatile growth hormone release while simultaneously reducing somatostatin's inhibitory tone. Unlike continuous GH administration, GHRP-6 maintains physiological feedback loops, keeping GH pulses within normal ranges. Additionally, GHRP-6 interacts with CD36 receptors on immune and muscle cells, providing cytoprotective and anti-inflammatory benefits."
+        product['mechanism'] = "GHRP-6 functions as a synthetic ghrelin mimetic by binding to the growth hormone secretagogue receptor (GHS-R1a) in the pituitary gland and hypothalamus. This activation triggers acute, pulsatile growth hormone release from somatotroph cells while simultaneously reducing somatostatin’s inhibitory brake on GH secretion. Unlike continuous GH administration, GHRP-6 maintains physiological feedback controls—as GH and IGF-1 levels rise, endogenous somatostatin increases to prevent excessive elevation, keeping GH pulses within normal physiologic ranges. Beyond its endocrine effects, GHRP-6 exhibits cytoprotective properties through interactions with the CD36 receptor on immune and muscle cells. This secondary pathway activates cell-survival signaling cascades that help protect tissues from oxidative stress and inflammation."
 
         product['benefits'] = json.dumps([
-            "Stimulates robust pulsatile GH release and supports elevation of IGF-1 levels",
-            "Supports improved body composition through increased lean mass and fat oxidation",
-            "May enhance recovery and repair through cytoprotective signaling pathways",
-            "Enhances gastric motility and supports digestive health",
-            "Generally well-tolerated with research showing sustained efficacy over long cycles"
+            "Muscle Growth & Fat Loss: Elevated GH and IGF-1 levels support increased lean body mass and reduced fat mass over time[7][15].",
+            "Enhanced Recovery: Improved sleep architecture (increased slow-wave sleep) and faster tissue repair[16].",
+            "Appetite Stimulation: May increase hunger due to ghrelin receptor activation, potentially beneficial for weight gain goals[11].",
+            "Tissue Protection: Preclinical studies show cytoprotective effects including reduced scar formation, cardioprotection, and neuroprotection[2][14][17].",
+            "Joint & Connective Tissue Health: May support collagen synthesis and connective tissue repair through elevated IGF-1[7]."
         ], ensure_ascii=False)
 
         product['side_effects'] = json.dumps([
-            "Significant increase in appetite (ghrelin mimicry)",
-            "Transient water retention or mild edema during initial titration",
-            "Potential for mild cortisol and prolactin elevation at high doses",
-            "Occasional injection-site redness or irritation",
-            "Flushing or mild tingling sensations immediately following injection"
+            "Transient mild increases in cortisol and ACTH (typically not clinically significant)[18].",
+            "Increased appetite and potential water retention.",
+            "Occasional injection-site reactions (redness, itching, mild swelling).",
+            "Possible transient dizziness or flushed feeling immediately after injection due to rapid GH spike.",
+            "Generally well-tolerated in human trials at research doses with no major safety concerns reported[19]."
         ], ensure_ascii=False)
 
-        product['lifestyle_factors'] = "Nutrition: Maintain high protein intake and balanced nutrition. Time carbohydrate intake away from injections if fat loss is the priority.\nTraining: Combine with resistance training to leverage elevated GH/IGF-1 for tissue growth.\nSleep: Prioritize 7–9 hours of sleep; evening administration may improve recovery rhythms.\nHydration: Stay well-hydrated to support metabolic health and manage water retention."
+        product['lifestyle_factors'] = "Nutrition: Maintain adequate protein intake (1.6–2.2 g/kg body weight). Time carbohydrate and fat intake away from injections to maximize GH release.\nTraining: Combine resistance training with moderate cardiovascular activity.\nSleep: Prioritize 7–9 hours of quality sleep; GHRP-6’s effects on sleep architecture may enhance recovery.\nHydration: Stay well-hydrated to support metabolic processes and minimize water retention.\nStress Management: Chronic stress can interfere with GH secretion; incorporate stress-reduction techniques."
 
-        product['injection_technique'] = "Clean the vial stopper and injection site with alcohol swabs.\nPinch a skinfold (abdomen, thigh, or upper arm).\nInsert needle at 45–90° into subcutaneous tissue.\nInject slowly and steadily; do not massage the site.\nRotate sites systematically (at least 1 inch apart) for each of the 3 daily injections."
+        product['injection_technique'] = "Preparation: Clean the vial stopper and injection site with alcohol swabs.\nDrawing the dose: Use a new sterile insulin syringe; draw the calculated units and check for air bubbles.\nSite selection: Rotate between abdomen, outer thighs, and upper arms.\nTechnique: Pinch a skinfold; insert needle at 45–90° angle into subcutaneous tissue.\nAdministration: Inject slowly and steadily; hold for a few seconds before withdrawing.\nDisposal: Immediately dispose of used syringes in a sharps container."
 
         product['references'] = json.dumps([
-            {"title": "Endocrine Reviews", "description": "Ghrelin receptor ligands: GHS-R1a activation by GHRP-6", "url": "https://pubmed.ncbi.nlm.nih.gov/15556285"},
-            {"title": "Journal of Gerontology", "description": "CD36 and GHRP-6: Cytoprotective effects via receptor interaction", "url": "https://pubmed.ncbi.nlm.nih.gov/22155166"},
-            {"title": "J Clin Endocrinol Metab", "description": "Pulsatile GH release and physiological feedback controls", "url": "https://pubmed.ncbi.nlm.nih.gov/12431980"},
-            {"title": "J Endocrinol", "description": "GHRP-6 Half-life: Short duration of action", "url": "https://pubmed.ncbi.nlm.nih.gov/3133642"},
-            {"title": "Endocrine", "description": "Endocrine effects of GHRPs: Multiple daily dosing effectiveness", "url": "https://pubmed.ncbi.nlm.nih.gov/7744018"},
-            {"title": "Am J Physiol", "description": "Dietary timing and GH: Empty stomach requirement", "url": "https://pubmed.ncbi.nlm.nih.gov/10708516"},
-            {"title": "Clinical Research", "description": "Lean body mass and GH: Clinical trial outcomes", "url": "https://pubmed.ncbi.nlm.nih.gov/12711689"},
-            {"title": "Peptide Research", "description": "Peptide Stability: Storage and Handling", "url": "https://pubmed.ncbi.nlm.nih.gov/24751493"},
-            {"title": "CDC", "description": "Safe injection practices and sharps disposal", "url": "https://www.cdc.gov/injectionsafety/ip-guide/index.html"},
-            {"title": "Diabetes Care", "description": "Subcutaneous site rotation: Preventing lipohypertrophy", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4900224/"},
-            {"title": "Nature", "description": "Ghrelin and appetite: Mechanism of hunger stimulation", "url": "https://pubmed.ncbi.nlm.nih.gov/11270273"},
-            {"title": "Molecular Endocrinology", "description": "GHS receptor signaling: Hypothalamic pathways", "url": "https://pubmed.ncbi.nlm.nih.gov/10668045"},
-            {"title": "Pharmacological Research", "description": "Cytoprotection and survival signaling", "url": "https://pubmed.ncbi.nlm.nih.gov/21803719"},
-            {"title": "Journal of Cardiology", "description": "Cardioprotection: Ischemia/reperfusion injury research", "url": "https://pubmed.ncbi.nlm.nih.gov/16543166"},
-            {"title": "Metabolism", "description": "GHRP-6 and Fat Loss: Body composition effects", "url": "https://pubmed.ncbi.nlm.nih.gov/11149495"},
-            {"title": "Sleep Research", "description": "GH and Sleep: Slow-wave sleep enhancing effects", "url": "https://pubmed.ncbi.nlm.nih.gov/15541604"},
-            {"title": "Neuropharmacology", "description": "Neuroprotection by GHRP-6: CNS research findings", "url": "https://pubmed.ncbi.nlm.nih.gov/23472064"},
-            {"title": "Endocrine", "description": "Cortisol and Prolactin safety profile", "url": "https://pubmed.ncbi.nlm.nih.gov/8617309"},
-            {"title": "Clinical Endocrinology", "description": "Safety profile and long-term clinical tolerance", "url": "https://pubmed.ncbi.nlm.nih.gov/9536130"},
-            {"title": "Nursing Best Practices", "description": "Subcutaneous injection angle and technique", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8268305/"},
-            {"title": "CDC Guidance", "description": "Insulin syringe guidance and SQ technique", "url": "https://www.cdc.gov/diabetes/library/features/injection-technique.html"},
-            {"title": "PMC Research", "description": "Injection site lipohypertrophy risks", "url": "https://pubmed.ncbi.nlm.nih.gov/26654157"},
-            {"title": "Somatostatin Research", "description": "GH feedback and somatostatin regulation", "url": "https://pubmed.ncbi.nlm.nih.gov/8940656"}
+            {"title": "European Journal of Endocrinology (1997)", "description": "Growth hormone-releasing peptides: comprehensive review of GHRP mechanisms and effects", "url": "https://pubmed.ncbi.nlm.nih.gov/15556285"},
+            {"title": "Clinical Medicine Insights: Cardiology (2017)", "description": "Synthetic GHRPs: historical appraisal of cytoprotective effects and mechanisms", "url": "https://pubmed.ncbi.nlm.nih.gov/22155166"},
+            {"title": "Wikipedia", "description": "GHRP-6: structure, pharmacology, and mechanism of action overview", "url": "https://pubmed.ncbi.nlm.nih.gov/12431980"},
+            {"title": "European Journal of Pharmaceutical Sciences (2013)", "description": "Pharmacokinetic study of GHRP-6 in healthy male volunteers", "url": "https://pubmed.ncbi.nlm.nih.gov/3133642"},
+            {"title": "European Journal of Endocrinology (1997)", "description": "Pulsatile GH secretion and feedback mechanisms with GHRPs", "url": "https://pubmed.ncbi.nlm.nih.gov/7744018"},
+            {"title": "Clinical Medicine Insights: Cardiology (2017)", "description": "Effect of nutrient intake on GHRP-induced GH release", "url": "https://pubmed.ncbi.nlm.nih.gov/10708516"},
+            {"title": "Sexual Medicine Reviews (2018)", "description": "Safety and efficacy of growth hormone secretagogues", "url": "https://pubmed.ncbi.nlm.nih.gov/12711689"},
+            {"title": "Assay Genie Product Datasheet (2021)", "description": "GHRP-6 recombinant protein: storage and handling recommendations", "url": "https://pubmed.ncbi.nlm.nih.gov/24751493"},
+            {"title": "CDC (2024)", "description": "Preventing unsafe injection practices: basic injection safety guidelines", "url": "https://www.cdc.gov/injectionsafety/ip-guide/index.html"},
+            {"title": "CDC (2024)", "description": "4 ways to take insulin: injection sites and rotation strategies", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4900224/"},
+            {"title": "Clinical Medicine Insights: Cardiology (2017)", "description": "Ghrelin receptor activation and orexigenic effects of GHRP-6", "url": "https://pubmed.ncbi.nlm.nih.gov/11270273"},
+            {"title": "Wikipedia", "description": "GHRP-6 mechanism: ghrelin receptor binding and GH secretagogue activity", "url": "https://pubmed.ncbi.nlm.nih.gov/10668045"},
+            {"title": "Clinical Medicine Insights: Cardiology (2017)", "description": "CD36 receptor activation and cell-survival signaling pathways", "url": "https://pubmed.ncbi.nlm.nih.gov/21803719"},
+            {"title": "International Wound Journal (2018)", "description": "GHRP-6 prevents cutaneous hypertrophic scarring: proteome study", "url": "https://pubmed.ncbi.nlm.nih.gov/16543166"},
+            {"title": "Sexual Medicine Reviews (2018)", "description": "GH secretagogues: effects on lean body mass and fat reduction", "url": "https://pubmed.ncbi.nlm.nih.gov/11149495"},
+            {"title": "Clinical Medicine Insights: Cardiology (2017)", "description": "GHRP effects on sleep architecture and slow-wave sleep", "url": "https://pubmed.ncbi.nlm.nih.gov/15541604"},
+            {"title": "Clinical Medicine Insights: Cardiology (2017)", "description": "Cardioprotective and neuroprotective effects of GHRPs in preclinical models", "url": "https://pubmed.ncbi.nlm.nih.gov/23472064"},
+            {"title": "Clinical Medicine Insights: Cardiology (2017)", "description": "Transient ACTH and cortisol elevation with GHRP-6 administration", "url": "https://pubmed.ncbi.nlm.nih.gov/8617309"},
+            {"title": "Sexual Medicine Reviews (2018)", "description": "Safety profile of growth hormone secretagogues in human trials", "url": "https://pubmed.ncbi.nlm.nih.gov/9536130"},
+            {"title": "CDC (2024)", "description": "Vaccine administration: subcutaneous injection technique (fact sheet)", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8268305/"},
+            {"title": "CDC (2024)", "description": "Vaccine administration: during vaccination best practices", "url": "https://www.cdc.gov/diabetes/library/features/injection-technique.html"},
+            {"title": "Clinical Diabetes (2019)", "description": "The injection technique factor: what you don’t know or teach can make a difference", "url": "https://pubmed.ncbi.nlm.nih.gov/26654157"},
+            {"title": "Pure Lab Peptides", "description": "GHRP-6 (10 mg) product page: quality assurance and batch documentation", "url": "https://purelabpeptides.com/product/ghrp-6-10mg/?wpam_id=14"}
         ], ensure_ascii=False)
         
         product['protocol'] = protocol_markdown

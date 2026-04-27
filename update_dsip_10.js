@@ -19,10 +19,10 @@ product.storage_quick_note = "Lyophilized: freeze at −20 °C (−4 °F); after
 product.administration_route = "Subcutaneous, once daily in the evening";
 
 product.dosing_phases = JSON.stringify([
-  {"phase": "Week 1", "dose": "100 mcg", "volume": "3 units (0.03 mL)"},
-  {"phase": "Week 2", "dose": "150 mcg", "volume": "5 units (0.05 mL)"},
-  {"phase": "Week 3", "dose": "200 mcg", "volume": "6 units (0.06 mL)"},
-  {"phase": "Weeks 4–8", "dose": "250–300 mcg", "volume": "8–9 units (0.08–0.09 mL)"}
+  {"phase": "Week 1", "dose": "100 mcg", "units": "3 units", "volume": "0.03 mL"},
+  {"phase": "Week 2", "dose": "150 mcg", "units": "5 units", "volume": "0.05 mL"},
+  {"phase": "Week 3", "dose": "200 mcg", "units": "6 units", "volume": "0.06 mL"},
+  {"phase": "Weeks 4–8", "dose": "250–300 mcg", "units": "8–9 units", "volume": "0.08–0.09 mL"}
 ]);
 
 product.concentration_math = "10 mg ÷ 3.0 mL = ~3.33 mg/mL. To find injection volume: desired dose ÷ concentration = mL to draw. Multiply mL × 100 for units on a U-100 syringe.";

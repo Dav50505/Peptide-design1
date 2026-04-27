@@ -29,10 +29,10 @@ Gonadorelin dosage supports the restoration of natural LH and FSH release from t
 *For ≤10‑unit (≤0.10 mL) administrations, consider 30‑ or 50‑unit insulin syringes for improved readability.*
 
 ### Reconstitution Steps
-1. Draw **2.0 mL** bacteriostatic water with a sterile syringe.
-2. Inject slowly down the vial wall; avoid foaming.
-3. Gently swirl/roll until dissolved (do not shake).
-4. Label concentration (1 mg/mL) and date; refrigerate at 2–8 °C (35.6–46.4 °F), protected from light.
+* Draw 2.0 mL bacteriostatic water with a sterile syringe.
+* Inject slowly down the vial wall; avoid foaming.
+* Gently swirl/roll until dissolved (do not shake).
+* Label concentration (1 mg/mL) and date; refrigerate at 2–8 °C (35.6–46.4 °F), protected from light.
 
 ### Advanced / Post‑Cycle Support Approach
 **Route**: Subcutaneous injection. **Frequency**: Daily or every other day for short cycles (limit to ≤14 consecutive days to avoid pituitary desensitization).
@@ -221,9 +221,12 @@ We recommend Pure Lab Peptides for high‑purity Gonadorelin (2 mg).
   data[idx].administration_route = "Subcutaneous injection, 2–3 times per week on non-consecutive days.";
   
   data[idx].dosing_phases = JSON.stringify([
-    {"phase": "Weeks 1–2 (Initiation)", "dose": "50 mcg", "volume": "5 units (0.05 mL)"},
-    {"phase": "Weeks 3–4 (Titration)", "dose": "100 mcg", "volume": "10 units (0.10 mL)"},
-    {"phase": "Weeks 5–8 (Maintenance)", "dose": "100–150 mcg", "volume": "10–15 units (0.10–0.15 mL)"}
+    {"phase": "Standard: Weeks 1–2 (Initiation)", "dose": "50 mcg", "volume": "5 units (0.05 mL)"},
+    {"phase": "Standard: Weeks 3–4 (Titration)", "dose": "100 mcg", "volume": "10 units (0.10 mL)"},
+    {"phase": "Standard: Weeks 5–8 (Maintenance)", "dose": "100–150 mcg", "volume": "10–15 units (0.10–0.15 mL)"},
+    {"phase": "Advanced: Days 1–7 (Burst)", "dose": "200 mcg", "volume": "20 units (0.20 mL)"},
+    {"phase": "Advanced: Days 8–14 (Taper)", "dose": "100 mcg", "volume": "10 units (0.10 mL)"},
+    {"phase": "Advanced: Week 3+ (Optional Maintenance)", "dose": "100 mcg 2–3×/wk", "volume": "10 units (0.10 mL)"}
   ]);
   
   data[idx].reconstitution_steps = JSON.stringify([

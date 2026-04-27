@@ -51,6 +51,7 @@ type ProductRow = {
   lifestyle_factors: string | null;
   injection_technique: string | null;
   references: string | null;
+  protocol: string | null;
 };
 
 const productColumns = [
@@ -87,6 +88,7 @@ const productColumns = [
   "lifestyle_factors",
   "injection_technique",
   "references",
+  "protocol",
 ] as const;
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
@@ -234,6 +236,7 @@ function mapProductInputToColumns(product: Partial<InsertProduct>): Record<strin
     lifestyle_factors: product.lifestyleFactors ?? null,
     injection_technique: product.injectionTechnique ?? null,
     references: product.references ?? null,
+    protocol: product.protocol ?? null,
   };
 }
 
@@ -273,6 +276,7 @@ function mapProductRow(row: ProductRow): Product {
     lifestyleFactors: row.lifestyle_factors,
     injectionTechnique: row.injection_technique,
     references: row.references,
+    protocol: row.protocol,
   };
 }
 

@@ -86,7 +86,7 @@ Human Menopausal Gonadotropin (HMG) is a purified gonadotropin preparation conta
 *Educational guide for reconstitution and thrice-weekly dosing*
 
 ### Male Fertility Protocol (3 mL = 25 IU/mL)
-| Week/Phase | Dose per Injection | Volume per Injection |
+| WEEK/PHASE | DOSE PER INJECTION | VOLUME PER INJECTION |
 | :--- | :--- | :--- |
 | Weeks 1–12 | 75 IU (0.15 mg) | 3.0 mL (300 units) |
 | Weeks 13–16 (optional extension) | 75 IU (0.15 mg) | 3.0 mL (300 units) |

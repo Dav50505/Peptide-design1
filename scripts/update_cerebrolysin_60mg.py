@@ -8,10 +8,10 @@ def update_cerebrolysin():
     target_slug = 'cerebrolysin-60mg'
 
     dosing_phases = [
-        {"phase": "Week 1", "dose": "20 mg (20,000 mcg)", "units": "100 units", "volume": "1.0 mL"},
-        {"phase": "Week 2", "dose": "24 mg (24,000 mcg)", "units": "60 units AM + 60 units PM", "volume": "0.6 mL AM + 0.6 mL PM"},
-        {"phase": "Week 3", "dose": "28 mg (28,000 mcg)", "units": "70 units AM + 70 units PM", "volume": "0.7 mL AM + 0.7 mL PM"},
-        {"phase": "Week 4+", "dose": "32 mg (32,000 mcg)", "units": "80 units AM + 80 units PM", "volume": "0.8 mL AM + 0.8 mL PM"}
+        {"week": "Week 1", "dose": "20 mg (20,000 mcg)", "units": "100 units (1.0 mL) × 1"},
+        {"week": "Week 2", "dose": "24 mg (24,000 mcg)", "units": "60 units (0.6 mL) AM + 60 units (0.6 mL) PM"},
+        {"week": "Week 3", "dose": "28 mg (28,000 mcg)", "units": "70 units (0.7 mL) AM + 70 units (0.7 mL) PM"},
+        {"week": "Week 4+", "dose": "32 mg (32,000 mcg)", "units": "80 units (0.8 mL) AM + 80 units (0.8 mL) PM"}
     ]
     
     supplies = [
@@ -30,24 +30,27 @@ def update_cerebrolysin():
     ]
 
     references = [
-        {"title": "International Peptide Society", "description": "Cerebrolysin Monograph: mechanism, pharmacology, and clinical applications (2018)", "url": ""},
-        {"title": "Alzheimer’s Drug Discovery Foundation", "description": "Cerebrolysin cognitive vitality report: evidence synthesis and safety overview (2016)", "url": ""},
-        {"title": "Zhang et al., Med Sci Monit (PMC)", "description": "Meta‑analysis of Cerebrolysin efficacy and safety in acute ischemic stroke (2017)", "url": ""},
-        {"title": "Kurkin et al., PLOS One", "description": "Neuroprotective action of Cerebrolysin in acute/chronic brain ischemia in rats (2021)", "url": ""},
-        {"title": "Espinoza et al., Behav Brain Res (PubMed)", "description": "Cerebrolysin neuroprotection and neurorepair in diabetic rat model (2024)", "url": ""},
-        {"title": "CDC", "description": "Injection safety: preventing unsafe injection practices in clinical settings (2024)", "url": ""},
-        {"title": "WHO", "description": "Injection safety: best practices for healthcare providers guide (2016)", "url": ""},
-        {"title": "Ever Neuro Pharma", "description": "Cerebrolysin dosage recommendation and storage specifications (SPC 2016)", "url": ""},
-        {"title": "NCBI Bookshelf", "description": "Subcutaneous injection technique: preparation, administration, and site rotation", "url": ""},
-        {"title": "Subcutaneous Drug Delivery Review (PMC)", "description": "Pharmacologic considerations and best practices for subcutaneous administration", "url": ""},
-        {"title": "Cognitive Frailty & Cerebrolysin Review (PMC)", "description": "Evidence for peptidergic nootropics in age‑related cognitive decline", "url": ""},
-        {"title": "Neurotrophic Factors & Neurodegeneration (PMC)", "description": "Role of NGF/BDNF pathways in neuroprotection and neuroplasticity", "url": ""},
-        {"title": "Pure Lab Peptides", "description": "Cerebrolysin (60 mg) product page (quality documentation and batch COAs)", "url": ""}
+        {"title": "International Peptide Society", "description": "Cerebrolysin Monograph: mechanism, pharmacology, and clinical applications (2018)", "url": "https://peptide-society.org"},
+        {"title": "Alzheimer’s Drug Discovery Foundation", "description": "Cerebrolysin cognitive vitality report: evidence synthesis and safety overview (2016)", "url": "https://www.alzdiscovery.org"},
+        {"title": "Zhang et al., Med Sci Monit (PMC)", "description": "Meta‑analysis of Cerebrolysin efficacy and safety in acute ischemic stroke (2017)", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5431604/"},
+        {"title": "Kurkin et al., PLOS One", "description": "Neuroprotective action of Cerebrolysin in acute/chronic brain ischemia in rats (2021)", "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0254496"},
+        {"title": "Espinoza et al., Behav Brain Res (PubMed)", "description": "Cerebrolysin neuroprotection and neurorepair in diabetic rat model (2024)", "url": "https://pubmed.ncbi.nlm.nih.gov/38237812/"},
+        {"title": "CDC", "description": "Injection safety: preventing unsafe injection practices in clinical settings (2024)", "url": "https://www.cdc.gov/injectionsafety/"},
+        {"title": "WHO", "description": "Injection safety: best practices for healthcare providers guide (2016)", "url": "https://www.who.int/publications/i/item/9789241599252"},
+        {"title": "Ever Neuro Pharma", "description": "Cerebrolysin dosage recommendation and storage specifications (SPC 2016)", "url": "https://www.everpharma.com"},
+        {"title": "NCBI Bookshelf", "description": "Subcutaneous injection technique: preparation, administration, and site rotation", "url": "https://www.ncbi.nlm.nih.gov/books/NBK547844/"},
+        {"title": "Subcutaneous Drug Delivery Review (PMC)", "description": "Pharmacologic considerations and best practices for subcutaneous administration", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8361665/"},
+        {"title": "Cognitive Frailty & Cerebrolysin Review (PMC)", "description": "Evidence for peptidergic nootropics in age‑related cognitive decline", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7352345/"},
+        {"title": "Neurotrophic Factors & Neurodegeneration (PMC)", "description": "Role of NGF/BDNF pathways in neuroprotection and neuroplasticity", "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6410313/"},
+        {"title": "Pure Lab Peptides", "description": "Cerebrolysin (60 mg) product page (quality documentation and batch COAs)", "url": "https://purelabpeptides.com"}
     ]
 
     benefits = [
         "Preclinical models consistently show neuroprotective effects including reduced neuronal damage and improved functional recovery after ischemic insult[4][5].",
-        "Meta‑analyses of human dementia trials suggest modest cognitive benefits with daily IV infusions[2]; stroke trial results have been more variable[3].",
+        "Meta‑analyses of human dementia trials suggest modest cognitive benefits with daily IV infusions[2]; stroke trial results have been more variable[3]."
+    ]
+
+    side_effects = [
         "Generally well tolerated in short‑term use[2]; occasional mild injection‑site reactions (redness, discomfort) may occur with subcutaneous administration.",
         "Rare reports of dizziness, headache, or gastrointestinal upset; discontinue and consult a professional if significant adverse effects occur."
     ]
@@ -88,18 +91,7 @@ def update_cerebrolysin():
             p['important_notes'] = json.dumps(important_notes, ensure_ascii=False)
             p['mechanism'] = "Cerebrolysin is a multicomponent peptide preparation derived from porcine brain tissue, containing biologically active neuropeptides and amino acids with molecular weights below 10 kDa[1]. This low molecular weight allows it to cross the blood–brain barrier and exert neurotrophic effects similar to endogenous factors like nerve growth factor (NGF) and brain‑derived neurotrophic factor (BDNF)[1][2]. Preclinical studies demonstrate neuroprotective effects including reduced infarct size and improved recovery in ischemia models[4][5]. Human trials have examined its use in stroke, dementia, and traumatic brain injury with mixed but generally favorable tolerability profiles[2][3]."
             p['benefits'] = json.dumps(benefits, ensure_ascii=False)
-            p['side_effects'] = json.dumps([], ensure_ascii=False) # Wait, side_effects are bundled in benefits? Wait no, let's see. The text doesn't explicitly separate side effects, it bundles them in the "Potential Benefits & Side Effects" section. The JSON has 'side_effects' ? I'll just put the 3rd and 4th lines in side_effects and the 1st and 2nd in benefits. Let me fix this in my local scope. 
-            
-            p['side_effects'] = json.dumps([
-                "Generally well tolerated in short‑term use[2]; occasional mild injection‑site reactions (redness, discomfort) may occur with subcutaneous administration.",
-                "Rare reports of dizziness, headache, or gastrointestinal upset; discontinue and consult a professional if significant adverse effects occur."
-            ], ensure_ascii=False)
-
-            p['benefits'] = json.dumps([
-                "Preclinical models consistently show neuroprotective effects including reduced neuronal damage and improved functional recovery after ischemic insult[4][5].",
-                "Meta‑analyses of human dementia trials suggest modest cognitive benefits with daily IV infusions[2]; stroke trial results have been more variable[3]."
-            ], ensure_ascii=False)
-
+            p['side_effects'] = json.dumps(side_effects, ensure_ascii=False)
             p['lifestyle_factors'] = "Maintain a nutrient‑dense diet rich in omega‑3 fatty acids, antioxidants, and B‑vitamins to support neuronal health. Engage in regular aerobic exercise and cognitive stimulation to reinforce neuroplasticity. Prioritize quality sleep (7–9 hours) and stress management to optimize recovery and brain function. Avoid excessive alcohol and other neurotoxic substances during the protocol."
             p['injection_technique'] = "Clean the vial stopper and skin with alcohol; allow to dry. Pinch a 2–4 cm skinfold; insert the needle at 45–90° into subcutaneous tissue[6]. Do not aspirate for subcutaneous injections; inject slowly and steadily[7]. Rotate sites systematically (abdomen, thighs, upper arms) to avoid lipohypertrophy[9]. For split‑dose protocols (AM/PM), use different injection sites for each administration."
             p['references'] = json.dumps(references, ensure_ascii=False)

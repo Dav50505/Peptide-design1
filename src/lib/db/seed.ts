@@ -53,6 +53,7 @@ async function seed() {
         lifestyleFactors: p.lifestyle_factors,
         injectionTechnique: p.injection_technique,
         references: p.references,
+        protocol: (p as any).protocol,
       };
 
       await storage.createProduct(product);

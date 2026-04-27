@@ -60,17 +60,115 @@ def update_bpc_157_5mg():
 
     important_notes = [
         "Use new sterile insulin syringes for each injection; dispose in a sharps container[7].",
-        "Rotate injection sites (abdomen, thighs, upper arms) to reduce local irritation[8].",
+        "Rotate injection sites (abdomen, thighs, upper arms) to minimize local tissue irritation[8].",
         "Inject slowly; wait a few seconds before withdrawing the needle.",
         "Document daily dose and site rotation to maintain consistency.",
         "BPC-157 human data are preliminary; clinical decisions should involve qualified healthcare providers."
     ]
+
+    protocol_markdown = """# BPC-157 (5 mg Vial) Dosage Protocol
+
+BPC-157 5mg vial - Body Protection Compound-157 dosage protocol
+
+## Quickstart Highlights
+BPC-157 is a synthetic 15-amino-acid peptide derived from human gastric juice, studied for its potent tissue-repair and anti-inflammatory properties. It is widely researched for its ability to accelerate the healing of tendons, ligaments, muscles, and the gastrointestinal tract.
+
+* **Reconstitute**: Add 3.0 mL bacteriostatic water → ~1.67 mg/mL concentration.
+* **Standard dose**: 200–600 mcg once daily.
+* **Easy measuring**: At ~1.67 mg/mL, 12 units (0.12 mL) = 200 mcg. 24 units (0.24 mL) = 400 mcg. 36 units (0.36 mL) = 600 mcg.
+* **Focus**: Tissue repair, wound healing, and anti-inflammatory support.
+
+## Dosing & Reconstitution Guide
+*Educational guide for reconstitution and daily titration (research use only)*
+
+### Gradual Titration Approach (3.0 mL = ~1.67 mg/mL)
+| Phase | Daily Dose | UNITS (PER INJECTION) (ML) |
+| :--- | :--- | :--- |
+| Weeks 1–2 | 200 mcg (0.2 mg) | 12 units (0.12 mL) |
+| Weeks 3–4 | 400 mcg (0.4 mg) | 24 units (0.24 mL) |
+| Weeks 5–8+ | 600 mcg (0.6 mg) | 36 units (0.36 mL) |
+
+**Frequency:** Administered via subcutaneous injection once daily. The gradual titration allows for monitoring individual response and tolerance.
+
+### Reconstitution Steps
+1. Remove the vial from freezer storage (−20 °C / −4 °F) and allow to equilibrate at room temperature for 15–20 minutes.
+2. Draw **3.0 mL** bacteriostatic water with a sterile syringe.
+3. Inject slowly down the inside wall of the vial; avoid spraying directly onto the powder to prevent foaming.
+4. Gently swirl or roll the vial until fully dissolved. The solution should be clear and colorless. Do not shake.
+5. Label the vial with the date, compound name, and concentration (~1.67 mg/mL). Refrigerate at 2–8 °C (35.6–46.4 °F).
+
+> **Important:** This guide is for educational and research purposes only and is not medical advice. Not for human consumption.
+
+## Supplies Needed
+*Based on an 8–16 week research protocol.*
+
+* **Peptide Vials (BPC-157, 5 mg each)**: 8 weeks ≈ 6 vials, 12 weeks ≈ 9 vials, 16 weeks ≈ 12 vials.
+* **Insulin Syringes (U-100, 1 mL)**: 1 syringe per day (e.g., 56–112 syringes).
+* **Bacteriostatic Water (10 mL bottles)**: Use 3.0 mL per vial for reconstitution.
+* **Alcohol Swabs**: Two per day (vial stopper + injection site).
+* **Sharps container** for safe disposal of used syringes per WHO guidelines[7].
+
+## Protocol Overview
+*Concise summary of the once-daily research regimen.*
+
+* **Research Goal**: Support tissue-healing and recovery processes based on preclinical evidence[1][3].
+* **Schedule**: Daily subcutaneous injection.
+* **Dose Range**: 200–600 mcg once daily.
+* **Reconstitution**: 3.0 mL per 5 mg vial (~1.67 mg/mL).
+* **Storage**: Lyophilized frozen at −20 °C (−4 °F); reconstituted refrigerated 2–8 °C (35.6–46.4 °F).
+
+## Storage Instructions
+*Proper storage preserves peptide stability and potency.*
+
+* **Lyophilized**: Store at −20 °C (−4 °F) in dry, dark conditions; stable up to 24 months.
+* **Reconstituted**: Refrigerate at 2–8 °C (35.6–46.4 °F). Avoid repeated freeze–thaw cycles.
+* Allow vials to reach room temperature before opening to reduce condensation uptake.
+
+## Important Notes
+*Practical considerations for research protocols.*
+
+* Use new sterile insulin syringes for each injection; dispose in a sharps container[7].
+* Rotate injection sites (abdomen, thighs, upper arms) to reduce local irritation[8].
+* Inject slowly and steadily; wait a few seconds before withdrawing the needle.
+* Document daily dose and site rotation to maintain consistency.
+
+## How This Works
+BPC-157 is a synthetic peptide corresponding to a partial sequence of human gastric juice protein[2]. Preclinical studies suggest it modulates nitric oxide pathways and growth-factor expression (VEGF, EGF) to promote angiogenesis and collagen deposition in damaged tissues[1][3]. Animal models report accelerated healing of gut, tendon, ligament, and muscle injuries[6]. While human clinical data are limited, it is extensively studied for its cytoprotective and regenerative properties.
+
+## Potential Benefits & Side Effects
+*Observations from preclinical research and safety trials.*
+
+* **Tissue Repair**: Supports healing in gut, tendon, muscle, and skin injury models[1][6].
+* **Anti-inflammatory**: Demonstrates cytoprotective properties in various preclinical settings[3].
+* **Safety Profile**: Phase I safety studies report good tolerability with no serious adverse events at tested doses[9].
+* **Side Effects**: Occasional mild injection-site redness or itchiness.
+
+## Lifestyle Factors
+*Complementary strategies to support recovery.*
+
+* Support recovery with adequate protein intake and micronutrient-rich foods.
+* Balance activity and rest to allow tissue adaptation without overuse.
+* Prioritize sleep and stress management to enhance natural healing processes.
+
+## Injection Technique
+*General subcutaneous guidance from clinical best-practice resources.*
+
+1. Clean the vial stopper and skin with alcohol swabs; allow to dry completely.
+2. Pinch a skinfold at the chosen site (abdomen, thigh, or upper arm); insert the needle at 45–90° angle into subcutaneous tissue[10].
+3. Inject slowly and steadily; do not aspirate for subcutaneous injections[10].
+4. Withdraw the needle and discard immediately in a sharps container per WHO guidelines[7].
+5. Rotate sites systematically to prevent localized tissue irritation[8].
+
+**Important Note**
+This content is intended for therapeutic educational purposes only and does not constitute medical advice, diagnosis, or treatment. BPC-157 is for research use only and is not approved for human consumption.
+"""
 
     # Load JSON
     with open(json_path, 'r', encoding='utf-8') as f:
         products = json.load(f)
 
     # Find the products
+    bpc_data = None
     for p in products:
         if p['slug'] == target_slug:
             p['description'] = new_description
@@ -96,7 +194,8 @@ def update_bpc_157_5mg():
             p['side_effects'] = json.dumps(side_effects)
             p['lifestyle_factors'] = "Support recovery with adequate protein intake and micronutrient-rich foods. Balance activity and rest to allow tissue adaptation without overuse. Prioritize sleep and stress management to enhance natural healing processes. Consult qualified healthcare providers for injury-specific rehabilitation guidance."
             p['injection_technique'] = "Clean the vial stopper and skin with alcohol; allow to dry. Pinch a skinfold; insert the needle at 45–90° into subcutaneous tissue[10]. Do not aspirate for subcutaneous injections; inject slowly and steadily[10]. Rotate sites systematically (abdomen, thighs, upper arms) to avoid lipohypertrophy[8]. Discard used syringes immediately in a sharps container per WHO guidelines[7]."
-            p['references'] = json.dumps(references)
+            p['references'] = json.dumps(references, ensure_ascii=False)
+            p['protocol'] = protocol_markdown
             
             # Use the updated p for DB update
             bpc_data = p
@@ -140,7 +239,8 @@ def update_bpc_157_5mg():
             side_effects = ?,
             lifestyle_factors = ?,
             injection_technique = ?,
-            "references" = ?
+            "references" = ?,
+            protocol = ?
         WHERE slug = ?
         """
         
@@ -169,6 +269,7 @@ def update_bpc_157_5mg():
             bpc_data['lifestyle_factors'],
             bpc_data['injection_technique'],
             bpc_data['references'],
+            bpc_data['protocol'],
             target_slug
         ))
         conn.commit()

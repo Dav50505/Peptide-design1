@@ -284,7 +284,8 @@ Ipamorelin binds to the growth hormone secretagogue receptor (GHSR-1a) and stimu
             side_effects = ?,
             lifestyle_factors = ?,
             injection_technique = ?,
-            "references" = ?
+            "references" = ?,
+            protocol = ?
         WHERE slug = ?
         """
         
@@ -314,6 +315,7 @@ Ipamorelin binds to the growth hormone secretagogue receptor (GHSR-1a) and stimu
             ipamorelin_data['lifestyle_factors'],
             ipamorelin_data['injection_technique'],
             ipamorelin_data['references'],
+            ipamorelin_data['protocol'],
             target_slug
         ))
         conn.commit()
