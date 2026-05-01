@@ -16,7 +16,7 @@ const VialIcon = () => (
   </svg>
 );
 
-// Map the 41+ specific categories into 7 broad filter groups
+// Map the 41+ specific categories into broad filter groups
 const FILTER_GROUPS: Record<string, string[]> = {
   "growth-hormone": [
     "Growth Hormone Releasing Hormone Analog",
@@ -52,10 +52,8 @@ const FILTER_GROUPS: Record<string, string[]> = {
     "Anxiolytic Peptide",
     "Nootropic Peptide",
   ],
-  "blends-stacks": [
-    "Blend",
-    "Stack",
-  ],
+  "blends": ["Blend"],
+  "stacks": ["Stack"],
   "anti-aging": [
     "Bioregulator Peptide",
     "Mitochondrial Peptide",
@@ -82,9 +80,14 @@ const FILTER_LABELS: Record<string, string> = {
   "weight-loss": "Weight Loss",
   "repair-recovery": "Repair & Recovery",
   "cognitive-neuro": "Cognitive & Neuro",
-  "blends-stacks": "Blends & Stacks",
+  "blends": "Blends",
+  "stacks": "Stacks",
   "anti-aging": "Anti-Aging",
   "other": "Other",
+};
+
+const LEGACY_FILTER_GROUPS: Record<string, string[]> = {
+  "blends-stacks": ["blends", "stacks"],
 };
 
 function getFilterGroup(category: string): string {
@@ -104,7 +107,8 @@ function getBadgeStyle(category: string): { background: string; color: string } 
     "weight-loss": { background: "#fef3c7", color: "#92400e" },
     "repair-recovery": { background: "#dbeafe", color: "#1d4ed8" },
     "cognitive-neuro": { background: "#f3e8ff", color: "#7c3aed" },
-    "blends-stacks": { background: "#e0e7ff", color: "#3730a3" },
+    "blends": { background: "#e0e7ff", color: "#3730a3" },
+    "stacks": { background: "#ccfbf1", color: "#0f766e" },
     "anti-aging": { background: "#fce7f3", color: "#9d174d" },
     "other": { background: "#f1f5f9", color: "#475569" },
   };
@@ -154,8 +158,11 @@ export default function ProtocolsPage() {
 
   // Filtered products
   const filtered = useMemo(() => {
+    const legacyGroups = LEGACY_FILTER_GROUPS[activeFilter];
+
     return products.filter(p => {
-      const matchesFilter = activeFilter === "all" || getFilterGroup(p.category) === activeFilter;
+      const group = getFilterGroup(p.category);
+      const matchesFilter = activeFilter === "all" || group === activeFilter || legacyGroups?.includes(group);
       const matchesSearch = !search || p.name.toLowerCase().includes(search.toLowerCase());
       return matchesFilter && matchesSearch;
     });

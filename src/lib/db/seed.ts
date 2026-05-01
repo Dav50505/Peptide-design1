@@ -2,6 +2,11 @@ import { storage } from "./storage";
 import productsData from "../../data/products.json";
 import { type InsertProduct } from "@shared/schema";
 
+function toTextField(value: unknown): string | null {
+  if (value == null) return null;
+  return typeof value === "string" ? value : JSON.stringify(value);
+}
+
 async function seed() {
   console.log("Starting database seed...");
 
@@ -25,7 +30,7 @@ async function seed() {
         category: p.category,
         dosage: p.dosage,
         price: p.price as string | null,
-        status: p.status as "active" | "draft",
+        status: p.status === "active" ? "active" : "hidden",
         description: p.description,
         imageUrl: p.image_url,
         vialSize: p.vial_size,
@@ -35,10 +40,10 @@ async function seed() {
         syringeUnitsNote: p.syringe_units_note,
         storageQuickNote: p.storage_quick_note,
         administrationRoute: p.administration_route,
-        dosingPhases: p.dosing_phases,
+        dosingPhases: toTextField(p.dosing_phases),
         concentrationMath: p.concentration_math,
-        reconstitutionSteps: p.reconstitution_steps,
-        supplies: p.supplies,
+        reconstitutionSteps: toTextField(p.reconstitution_steps),
+        supplies: toTextField(p.supplies),
         protocolGoal: p.protocol_goal,
         protocolSchedule: p.protocol_schedule,
         protocolDoseRange: p.protocol_dose_range,
@@ -46,13 +51,13 @@ async function seed() {
         protocolTargetDose: p.protocol_target_dose,
         storageLyophilized: p.storage_lyophilized,
         storageReconstituted: p.storage_reconstituted,
-        importantNotes: p.important_notes,
+        importantNotes: toTextField(p.important_notes),
         mechanism: p.mechanism,
-        benefits: p.benefits,
-        sideEffects: p.side_effects,
+        benefits: toTextField(p.benefits),
+        sideEffects: toTextField(p.side_effects),
         lifestyleFactors: p.lifestyle_factors,
         injectionTechnique: p.injection_technique,
-        references: p.references,
+        references: toTextField(p.references),
         protocol: (p as any).protocol,
       };
 

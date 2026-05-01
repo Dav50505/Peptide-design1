@@ -45,7 +45,12 @@ def seed_local():
     
     count = 0
     for p in products:
-        values = [p.get(c) for c in columns]
+        values = []
+        for c in columns:
+            val = p.get(c)
+            if isinstance(val, (list, dict)):
+                val = json.dumps(val, ensure_ascii=False)
+            values.append(val)
         cur.execute(insert_query, values)
         count += 1
             

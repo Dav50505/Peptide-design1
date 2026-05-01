@@ -52,6 +52,8 @@ type ProductRow = {
   injection_technique: string | null;
   references: string | null;
   protocol: string | null;
+  quickstart_paragraph: string | null;
+  quickstart_bullets: string | null;
 };
 
 const productColumns = [
@@ -89,6 +91,8 @@ const productColumns = [
   "injection_technique",
   "references",
   "protocol",
+  "quickstart_paragraph",
+  "quickstart_bullets",
 ] as const;
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
@@ -237,6 +241,8 @@ function mapProductInputToColumns(product: Partial<InsertProduct>): Record<strin
     injection_technique: product.injectionTechnique ?? null,
     references: product.references ?? null,
     protocol: product.protocol ?? null,
+    quickstart_paragraph: product.quickstartParagraph ?? null,
+    quickstart_bullets: product.quickstartBullets ?? null,
   };
 }
 
@@ -277,6 +283,8 @@ function mapProductRow(row: ProductRow): Product {
     injectionTechnique: row.injection_technique,
     references: row.references,
     protocol: row.protocol,
+    quickstartParagraph: row.quickstart_paragraph,
+    quickstartBullets: row.quickstart_bullets,
   };
 }
 

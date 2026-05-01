@@ -45,6 +45,9 @@ const columns = [
   "lifestyle_factors",
   "injection_technique",
   '"references"',
+  "protocol",
+  "quickstart_paragraph",
+  "quickstart_bullets",
 ];
 
 function mapProduct(product) {
@@ -82,6 +85,9 @@ function mapProduct(product) {
     product.lifestyle_factors ?? null,
     product.injection_technique ?? null,
     product.references ?? null,
+    product.protocol ?? null,
+    product.quickstart_paragraph ?? null,
+    product.quickstart_bullets ?? null,
   ];
 }
 

@@ -29,7 +29,7 @@ def sync_slug(target_slug):
             protocol_target_dose = ?, storage_lyophilized = ?, storage_reconstituted = ?,
             important_notes = ?, mechanism = ?, benefits = ?, side_effects = ?,
             lifestyle_factors = ?, injection_technique = ?, "references" = ?,
-            protocol = ?, status = ?
+            protocol = ?, status = ?, quickstart_paragraph = ?, quickstart_bullets = ?
         WHERE slug = ?
         """
         
@@ -67,6 +67,8 @@ def sync_slug(target_slug):
             s(p.get('references')),
             s(p.get('protocol')),
             s(p.get('status')),
+            s(p.get('quickstart_paragraph')),
+            s(p.get('quickstart_bullets')),
             target_slug
         ))
         conn.commit()

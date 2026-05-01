@@ -138,12 +138,20 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
                   Cognitive &amp; Neuro
                 </Link>
                 <Link
-                  href="/protocols?filter=blends-stacks"
+                  href="/protocols?filter=blends"
                   className="pg-nav__dropdown-item"
                   role="menuitem"
                   data-testid="nav-protocols-blends"
                 >
-                  Blends &amp; Stacks
+                  Blends
+                </Link>
+                <Link
+                  href="/protocols?filter=stacks"
+                  className="pg-nav__dropdown-item"
+                  role="menuitem"
+                  data-testid="nav-protocols-stacks"
+                >
+                  Stacks
                 </Link>
                 <Link
                   href="/protocols?filter=anti-aging"
@@ -239,8 +247,8 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
               <ul className="pg-footer__links">
                 <li><Link href="/protocols">All Protocols</Link></li>
                 <li><Link href="/protocols">Single Peptides</Link></li>
-                <li><Link href="/protocols">Blends</Link></li>
-                <li><Link href="/protocols">Stacks</Link></li>
+                <li><Link href="/protocols?filter=blends">Blends</Link></li>
+                <li><Link href="/protocols?filter=stacks">Stacks</Link></li>
               </ul>
             </div>
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { storage } from "@/lib/db/storage";
+import { updateProductSchema } from "@shared/schema";
 
 export async function GET(
   _req: Request,
@@ -27,7 +28,22 @@ export async function PATCH(
     const id = parseInt(idStr);
     if (isNaN(id)) return NextResponse.json({ error: "Invalid ID" }, { status: 400 });
     const body = await req.json();
-    const product = await storage.updateProduct(id, body);
+    const parsed = updateProductSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    }
+
+    if (parsed.data.slug) {
+      const existing = await storage.getProductBySlug(parsed.data.slug);
+      if (existing && existing.id !== id) {
+        return NextResponse.json(
+          { error: "A product with this slug already exists" },
+          { status: 409 },
+        );
+      }
+    }
+
+    const product = await storage.updateProduct(id, parsed.data);
     if (!product) return NextResponse.json({ error: "Product not found" }, { status: 404 });
     return NextResponse.json(product);
   } catch (err: any) {

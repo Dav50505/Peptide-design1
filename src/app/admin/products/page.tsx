@@ -7,6 +7,7 @@ import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,11 +40,37 @@ export default function Products() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/public/products"] });
       toast({ title: "Product deleted" });
       setDeleteId(null);
     },
     onError: () => {
       toast({ title: "Failed to delete product", variant: "destructive" });
+    },
+  });
+
+  const visibilityMutation = useMutation({
+    mutationFn: async ({ id, visible }: { id: number; visible: boolean }) => {
+      const res = await apiRequest("PATCH", `/api/products/${id}`, {
+        status: visible ? "active" : "hidden",
+      });
+      return res.json() as Promise<Product>;
+    },
+    onSuccess: (product) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/products/${product.id}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/public/products"] });
+      toast({
+        title: product.status === "active" ? "Product is visible" : "Product hidden",
+      });
+    },
+    onError: (err: Error) => {
+      toast({
+        title: "Failed to update visibility",
+        description: err.message,
+        variant: "destructive",
+      });
     },
   });
 
@@ -109,7 +136,7 @@ export default function Products() {
                 <th className="text-left py-3 px-4 font-medium text-muted-foreground hidden sm:table-cell">Category</th>
                 <th className="text-left py-3 px-4 font-medium text-muted-foreground hidden md:table-cell">Dosage</th>
                 <th className="text-left py-3 px-4 font-medium text-muted-foreground hidden lg:table-cell">Price</th>
-                <th className="text-left py-3 px-4 font-medium text-muted-foreground">Status</th>
+                <th className="text-left py-3 px-4 font-medium text-muted-foreground">Visible</th>
                 <th className="text-right py-3 px-4 font-medium text-muted-foreground">Actions</th>
               </tr>
             </thead>
@@ -127,13 +154,30 @@ export default function Products() {
                   <td className="py-3 px-4 text-muted-foreground hidden md:table-cell">{product.dosage}</td>
                   <td className="py-3 px-4 text-muted-foreground hidden lg:table-cell">{product.price || "—"}</td>
                   <td className="py-3 px-4">
-                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                      product.status === "active"
-                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                        : "bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                    }`}>
-                      {product.status}
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <Switch
+                        checked={product.status === "active"}
+                        disabled={
+                          visibilityMutation.isPending &&
+                          visibilityMutation.variables?.id === product.id
+                        }
+                        onCheckedChange={(checked) =>
+                          visibilityMutation.mutate({
+                            id: product.id,
+                            visible: checked,
+                          })
+                        }
+                        aria-label={`Set ${product.name} visibility`}
+                        data-testid={`switch-visible-${product.id}`}
+                      />
+                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                        product.status === "active"
+                          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+                          : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                      }`}>
+                        {product.status === "active" ? "Visible" : "Hidden"}
+                      </span>
+                    </div>
                   </td>
                   <td className="py-3 px-4 text-right">
                     <div className="flex items-center justify-end gap-1">

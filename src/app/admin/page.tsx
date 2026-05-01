@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { Package, Activity, FileText, Layers } from "lucide-react";
+import { Package, Activity, EyeOff, Layers } from "lucide-react";
 
 export default function Dashboard() {
   const {
@@ -11,8 +11,8 @@ export default function Dashboard() {
     error: statsError,
   } = useQuery<{
     total: number;
-    active: number;
-    draft: number;
+    visible: number;
+    hidden: number;
     categories: number;
   }>({ queryKey: ["/api/stats"], retry: false });
 
@@ -25,7 +25,7 @@ export default function Dashboard() {
     retry: false,
   });
 
-  const stats = apiStats ?? { total: 0, active: 0, draft: 0, categories: 0 };
+  const stats = apiStats ?? { total: 0, visible: 0, hidden: 0, categories: 0 };
   const products = apiProducts ?? [];
   const recentProducts = products?.slice(0, 8) ?? [];
 
@@ -39,8 +39,8 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: "Total Products", value: stats?.total ?? 0, icon: Package, loading: statsLoading },
-          { label: "Active", value: stats?.active ?? 0, icon: Activity, loading: statsLoading },
-          { label: "Draft", value: stats?.draft ?? 0, icon: FileText, loading: statsLoading },
+          { label: "Visible", value: stats?.visible ?? 0, icon: Activity, loading: statsLoading },
+          { label: "Hidden", value: stats?.hidden ?? 0, icon: EyeOff, loading: statsLoading },
           { label: "Categories", value: stats?.categories ?? 0, icon: Layers, loading: statsLoading },
         ].map((stat) => (
           <div key={stat.label} className="rounded-lg border bg-card p-5">
@@ -102,7 +102,7 @@ export default function Dashboard() {
                   <th className="text-left py-2.5 px-4 font-medium text-muted-foreground">Name</th>
                   <th className="text-left py-2.5 px-4 font-medium text-muted-foreground hidden sm:table-cell">Category</th>
                   <th className="text-left py-2.5 px-4 font-medium text-muted-foreground hidden md:table-cell">Dosage</th>
-                  <th className="text-left py-2.5 px-4 font-medium text-muted-foreground">Status</th>
+                  <th className="text-left py-2.5 px-4 font-medium text-muted-foreground">Visible</th>
                 </tr>
               </thead>
               <tbody>
@@ -119,9 +119,9 @@ export default function Dashboard() {
                       <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                         product.status === "active"
                           ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                          : "bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+                          : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       }`}>
-                        {product.status}
+                        {product.status === "active" ? "Visible" : "Hidden"}
                       </span>
                     </td>
                   </tr>

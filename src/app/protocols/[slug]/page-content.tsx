@@ -20,6 +20,7 @@ function safeParseJSON<T>(value: string | null | undefined, fallback: T): T {
 }
 
 interface DosingPhase {
+  [key: string]: string | undefined;
   phase?: string;
   week?: string;
   dose?: string;
@@ -29,6 +30,18 @@ interface DosingPhase {
   notes?: string;
   weekly_total?: string;
   vials?: string;
+  frequency?: string;
+}
+
+interface DosingColumn {
+  key: string;
+  label: string;
+}
+
+interface DosingTable {
+  title: string;
+  columns?: DosingColumn[];
+  phases: DosingPhase[];
 }
 
 interface Reference {
@@ -39,13 +52,80 @@ interface Reference {
 
 type ListItem = string | Reference;
 
+function parseDosingData(value: string | null | undefined): {
+  tables: DosingTable[];
+  usesNamedTables: boolean;
+} {
+  if (!value) return { tables: [], usesNamedTables: false };
+
+  try {
+    const parsed = JSON.parse(value) as unknown;
+
+    if (Array.isArray(parsed)) {
+      return {
+        tables: [{ title: "Dosing Schedule", phases: parsed as DosingPhase[] }],
+        usesNamedTables: false,
+      };
+    }
+
+    if (typeof parsed === "object" && parsed !== null) {
+      const maybeTables = (parsed as Record<string, unknown>).tables;
+      if (Array.isArray(maybeTables)) {
+        return {
+          tables: maybeTables
+            .map((item, index) => {
+              const row = typeof item === "object" && item !== null
+                ? (item as Record<string, unknown>)
+                : {};
+              const phases = Array.isArray(row.phases)
+                ? (row.phases as DosingPhase[])
+                : [];
+              const columns = Array.isArray(row.columns)
+                ? row.columns.reduce<DosingColumn[]>((acc, item) => {
+                    const column = typeof item === "object" && item !== null
+                      ? (item as Record<string, unknown>)
+                      : {};
+                    const key = typeof column.key === "string" ? column.key.trim() : "";
+                    if (!key || acc.some((existing) => existing.key === key)) return acc;
+                    acc.push({
+                      key,
+                      label:
+                        typeof column.label === "string"
+                          ? column.label
+                          : key,
+                    });
+                    return acc;
+                  }, [])
+                : undefined;
+
+              return {
+                title:
+                  typeof row.title === "string" && row.title.trim()
+                    ? row.title
+                    : `Dosing Table ${index + 1}`,
+                columns,
+                phases,
+              };
+            })
+            .filter((table) => table.phases.length > 0),
+          usesNamedTables: true,
+        };
+      }
+    }
+  } catch {
+    return { tables: [], usesNamedTables: false };
+  }
+
+  return { tables: [], usesNamedTables: false };
+}
+
 export default function ProtocolDetailPage() {
   const params = useParams();
   const slug = params?.slug as string;
   const [activeSection, setActiveSection] = useState("");
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const { data: apiProduct, isLoading: apiLoading } = useQuery<Product>({
+  const { data: apiProduct, isLoading: apiLoading, isFetched } = useQuery<Product>({
     queryKey: ["/api/public/products", slug],
     queryFn: async () => {
       const res = await apiRequest("GET", `/api/public/products/${slug}`);
@@ -55,10 +135,11 @@ export default function ProtocolDetailPage() {
     retry: false,
   });
 
-  // Use API data if available, otherwise fall back to static bundled data
+  // Only fall back to static data after the API call has settled (not while loading)
+  // This prevents the flash of stale static content during the API fetch.
   const staticProduct = slug ? getStaticProductBySlug(slug) : undefined;
-  const product = apiProduct || staticProduct;
-  const isLoading = apiLoading && !staticProduct;
+  const product = apiProduct || (isFetched ? staticProduct : undefined);
+  const isLoading = apiLoading;
 
   // TOC scroll spy
   useEffect(() => {
@@ -102,8 +183,11 @@ export default function ProtocolDetailPage() {
     );
   }
 
-  const dosingPhases = safeParseJSON<DosingPhase[]>(product.dosingPhases, []);
-  const showDosingVolume = slug?.includes("tirzepatide") || slug?.includes("mazdutide") || slug?.includes("cagrilintide") || slug?.includes("retatrutide") || slug?.includes("selank") || slug?.includes("semax") || slug?.includes("semaglutide") || slug?.includes("survodutide") || slug?.includes("sermorelin") || slug?.includes("slu-pp-332") || slug?.includes("ss-31") || slug?.includes("tb-500") || slug?.includes("tesamorelin") || slug?.includes("testagen") || slug?.includes("bpc-157") || slug?.includes("ghk-cu-50mg") || slug?.includes("cjc-1295-dac") || slug?.includes("cjc-1295-no-dac") || slug?.includes("gonadorelin") || slug?.includes("hmg") || slug?.includes("ipamorelin") || slug === "kisspeptin-10mg" || slug === "ll-37-5mg";
+  const dosingData = parseDosingData(product.dosingPhases);
+  const dosingTables = dosingData.tables;
+  const usesNamedDosingTables = dosingData.usesNamedTables;
+  const dosingPhases = dosingTables.flatMap((table) => table.phases);
+  const showDosingVolume = slug?.includes("tirzepatide") || slug?.includes("mazdutide") || slug?.includes("cagrilintide") || slug?.includes("retatrutide") || slug?.includes("selank") || slug?.includes("semax") || slug?.includes("semaglutide") || slug?.includes("survodutide") || slug?.includes("sermorelin") || slug?.includes("slu-pp-332") || slug?.includes("ss-31") || slug?.includes("tb-500") || slug?.includes("tesamorelin") || slug?.includes("testagen") || slug?.includes("bpc-157") || slug?.includes("ghk-cu-50mg") || slug?.includes("cjc-1295-dac") || slug?.includes("cjc-1295-no-dac") || slug?.includes("cjc-1295-ghrp-2") || slug?.includes("gonadorelin") || slug?.includes("hmg") || slug?.includes("ipamorelin") || slug === "kisspeptin-10mg" || slug === "ll-37-5mg" || slug?.includes("thymosin-alpha-1") || slug?.includes("tri-heal");
   
   const isWeekly = 
     (slug?.includes("tirzepatide") || 
@@ -123,6 +207,7 @@ export default function ProtocolDetailPage() {
   const benefits = safeParseJSON<ListItem[]>(product.benefits, []);
   const sideEffects = safeParseJSON<ListItem[]>(product.sideEffects, []);
   const references = safeParseJSON<ListItem[]>(product.references, []);
+  const quickstartBullets = safeParseJSON<string[]>(product.quickstartBullets, []);
 
   const DoseTable = ({ phases, prefix = "" }: { phases: DosingPhase[], prefix?: string }) => {
     if (phases.length === 0) return null;
@@ -132,10 +217,10 @@ export default function ProtocolDetailPage() {
           <tr>
             {phases[0]?.phase !== undefined && <th>{slug?.includes('hmg') ? "WEEK/PHASE" : (product.slug?.includes('kpv') ? "PHASE" : "Phase")}</th>}
             {phases[0]?.week !== undefined && <th>Week</th>}
-            <th>{slug?.includes('gonadorelin') ? "Dose per Injection (mcg)" : (slug?.includes('hmg') ? "DOSE PER INJECTION" : (product.slug?.includes('kpv') ? "DAILY DOSE (MCG)" : (isWeekly ? "Weekly Dose" : "Daily Dose")))}</th>
+            <th>{slug?.includes('gonadorelin') ? "Dose per Injection (mcg)" : (slug?.includes('hmg') ? "DOSE PER INJECTION" : (product.slug?.includes('kpv') ? "DAILY DOSE (MCG)" : (product.slug?.includes('mots-c') ? "Daily Dose (mcg)" : (isWeekly ? "Weekly Dose" : "Daily Dose"))))}</th>
             {phases[0]?.per_injection !== undefined && <th>{isWeekly ? "WEEKLY DOSE (MCG)" : "PER-INJECTION DOSE (MCG)"}</th>}
             {phases[0]?.units !== undefined && (
-              <th>{product.slug?.includes('gonadorelin') ? "Units (mL)" : ((product.slug?.includes('tirzepatide') || product.slug?.includes('mazdutide') || product.slug === 'oxytocin-10mg' || product.slug === 'oxytocin-5mg' || product.slug === 'pe-22-28-10mg' || product.slug?.includes('retatrutide') || product.slug?.includes('semaglutide') || product.slug?.includes('survodutide') || product.slug === 'prostamax-20mg' || product.slug === 'pt-141-10mg' || product.slug === 'selank-10mg' || product.slug === 'selank-5mg' || product.slug === 'semax-5mg' || product.slug?.includes('sermorelin') || product.slug?.includes('ss-31') || product.slug?.includes('tb-500') || product.slug?.includes('testagen') || product.slug?.includes('cagrilintide') || product.slug?.includes('vilon') || product.slug === 'cerebrolysin-60mg' || product.slug === 'ghk-cu-50mg' || product.slug?.includes('cjc-1295-dac') || product.slug?.includes('ipamorelin') || product.slug === 'kisspeptin-10mg' || product.slug?.includes('kpv') || product.slug === 'll-37-5mg') ? "UNITS (PER INJECTION) (ML)" : "Syringe Units (U-100)")}</th>
+              <th>{product.slug?.includes('gonadorelin') ? "Units (mL)" : (product.slug?.includes('mots-c') ? "Units (per injection) (mL)" : (product.slug === 'testagen-20mg' ? "UNITS (PER INJECTION) (ML) (20 MG)" : ((product.slug?.includes('tirzepatide') || product.slug?.includes('mazdutide') || product.slug === 'oxytocin-10mg' || product.slug === 'oxytocin-5mg' || product.slug === 'pe-22-28-10mg' || product.slug?.includes('retatrutide') || product.slug?.includes('semaglutide') || product.slug?.includes('survodutide') || product.slug === 'prostamax-20mg' || product.slug === 'pt-141-10mg' || product.slug === 'selank-10mg' || product.slug === 'selank-5mg' || product.slug === 'semax-5mg' || product.slug?.includes('sermorelin') || product.slug?.includes('ss-31') || product.slug?.includes('tb-500') || product.slug?.includes('testagen') || product.slug?.includes('cagrilintide') || product.slug?.includes('vilon') || product.slug === 'cerebrolysin-60mg' || product.slug === 'ghk-cu-50mg' || product.slug?.includes('cjc-1295-dac') || product.slug?.includes('cjc-1295-ghrp-2') || product.slug?.includes('ipamorelin') || product.slug === 'kisspeptin-10mg' || product.slug?.includes('kpv') || product.slug === 'll-37-5mg' || product.slug?.includes('thymosin-alpha-1')) ? "UNITS (PER INJECTION) (ML)" : "Syringe Units (U-100)")))}</th>
             )}
             {phases[0]?.weekly_total !== undefined && (
               <th>
@@ -144,7 +229,7 @@ export default function ProtocolDetailPage() {
             )}
             {phases[0]?.notes !== undefined && <th>Notes</th>}
             {showDosingVolume && phases[0]?.volume !== undefined && (
-              <th>{product.slug?.includes('gonadorelin') ? "UNITS (ML)" : (product.slug?.includes('hmg') ? "VOLUME PER INJECTION" : ((product.slug?.includes('tirzepatide') || product.slug?.includes('retatrutide') || product.slug?.includes('semaglutide') || product.slug?.includes('survodutide') || product.slug === 'prostamax-20mg' || product.slug === 'pt-141-10mg' || product.slug === 'selank-5mg' || product.slug === 'semax-5mg' || product.slug?.includes('sermorelin') || product.slug?.includes('slu-pp-332') || product.slug?.includes('ss-31') || product.slug?.includes('tb-500') || product.slug?.includes('tesamorelin') || product.slug?.includes('testagen') || product.slug?.includes('cagrilintide') || product.slug?.includes('vilon') || product.slug?.includes('bpc-157') || product.slug === 'cerebrolysin-60mg' || product.slug === 'ghk-cu-50mg' || product.slug?.includes('cjc-1295-no-dac') || product.slug?.includes('ipamorelin') || product.slug === 'kisspeptin-10mg' || product.slug?.includes('kpv') || product.slug === 'll-37-5mg') ? "UNITS (PER INJECTION) (ML)" : "Volume (mL)"))}</th>
+              <th>{product.slug?.includes('gonadorelin') ? "UNITS (ML)" : (product.slug?.includes('hmg') ? "VOLUME PER INJECTION" : (product.slug === 'testagen-20mg' ? "UNITS (PER INJECTION) (ML) (20 MG)" : ((product.slug?.includes('tirzepatide') || product.slug?.includes('retatrutide') || product.slug?.includes('semaglutide') || product.slug?.includes('survodutide') || product.slug === 'prostamax-20mg' || product.slug === 'pt-141-10mg' || product.slug === 'selank-5mg' || product.slug === 'semax-5mg' || product.slug?.includes('sermorelin') || product.slug?.includes('slu-pp-332') || product.slug?.includes('ss-31') || product.slug?.includes('tb-500') || product.slug?.includes('tesamorelin') || product.slug?.includes('testagen') || product.slug?.includes('cagrilintide') || product.slug?.includes('vilon') || product.slug?.includes('bpc-157') || product.slug?.includes('cjc-1295-ghrp-2') || product.slug === 'cerebrolysin-60mg' || product.slug === 'ghk-cu-50mg' || product.slug?.includes('cjc-1295-no-dac') || product.slug?.includes('ipamorelin') || product.slug === 'kisspeptin-10mg' || product.slug?.includes('kpv') || product.slug === 'll-37-5mg' || product.slug?.includes('thymosin-alpha-1')) ? "UNITS (PER INJECTION) (ML)" : "Volume (mL)")))}</th>
             )}
             {phases[0]?.vials !== undefined && <th>VIALS NEEDED</th>}
           </tr>
@@ -161,6 +246,33 @@ export default function ProtocolDetailPage() {
               {phase.notes !== undefined && <td>{phase.notes}</td>}
               {showDosingVolume && phase.volume !== undefined && <td>{phase.volume}</td>}
               {phase.vials !== undefined && <td>{phase.vials}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  };
+
+  const ConfiguredDoseTable = ({ table }: { table: DosingTable }) => {
+    if (table.phases.length === 0 || !table.columns || table.columns.length === 0) return null;
+
+    return (
+      <table className="pg-dose-table">
+        <thead>
+          <tr>
+            {table.columns.map((column) => (
+              <th key={column.key}>{column.label}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.phases.map((phase, rowIndex) => (
+            <tr key={rowIndex}>
+              {table.columns?.map((column, columnIndex) => (
+                <td key={column.key}>
+                  {columnIndex === 0 ? <strong>{phase[column.key]}</strong> : phase[column.key]}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
@@ -260,44 +372,60 @@ export default function ProtocolDetailPage() {
               <h2><Atom className="pg-section-icon" /> Quickstart Highlights</h2>
               <div className="pg-quickstart">
                 <p className="pg-quickstart__title">{product.name} — At a Glance</p>
-                <ul className="pg-quickstart__list">
-                  {product.vialSize && (
-                    <li className="pg-quickstart__item">
-                      <span className="pg-quickstart__label">Vial Size</span>
-                      <span><strong>{product.vialSize}</strong></span>
-                    </li>
-                  )}
-                  {product.bacWaterAmount && (
-                    <li className="pg-quickstart__item">
-                      <span className="pg-quickstart__label">Reconstitute</span>
-                      <span>Add <strong>{product.bacWaterAmount}</strong> bacteriostatic water</span>
-                    </li>
-                  )}
-                  {product.concentration && (
-                    <li className="pg-quickstart__item">
-                      <span className="pg-quickstart__label">Concentration</span>
-                      <span><strong>{product.concentration}</strong></span>
-                    </li>
-                  )}
-                  {product.typicalDoseRange && (
-                    <li className="pg-quickstart__item">
-                      <span className="pg-quickstart__label">Typical Range</span>
-                      <span><strong>{product.typicalDoseRange}</strong></span>
-                    </li>
-                  )}
-                  {product.syringeUnitsNote && (
-                    <li className="pg-quickstart__item">
-                      <span className="pg-quickstart__label">Syringe Units</span>
-                      <span>{product.syringeUnitsNote}</span>
-                    </li>
-                  )}
-                  {product.storageQuickNote && (
-                    <li className="pg-quickstart__item">
-                      <span className="pg-quickstart__label">Storage</span>
-                      <span>{product.storageQuickNote}</span>
-                    </li>
-                  )}
-                </ul>
+
+                {product.quickstartParagraph && (
+                  <p className="pg-quickstart__desc" style={{ marginBottom: "1rem" }}>{product.quickstartParagraph}</p>
+                )}
+                
+                {quickstartBullets.length > 0 && (
+                  <ul className="pg-quickstart__list pg-quickstart__list--bullets" style={{ listStyleType: "disc", paddingLeft: "1.5rem", marginBottom: "1rem" }}>
+                    {quickstartBullets.map((bullet, i) => (
+                      <li key={i} style={{ marginBottom: "0.5rem" }} dangerouslySetInnerHTML={{ __html: bullet }} />
+                    ))}
+                  </ul>
+                )}
+
+                {/* Legacy Fields Fallback */}
+                {(!product.quickstartParagraph && quickstartBullets.length === 0) && (
+                  <ul className="pg-quickstart__list">
+                    {product.vialSize && (
+                      <li className="pg-quickstart__item">
+                        <span className="pg-quickstart__label">Vial Size</span>
+                        <span><strong>{product.vialSize}</strong></span>
+                      </li>
+                    )}
+                    {product.bacWaterAmount && (
+                      <li className="pg-quickstart__item">
+                        <span className="pg-quickstart__label">Reconstitute</span>
+                        <span>Add <strong>{product.bacWaterAmount}</strong> bacteriostatic water</span>
+                      </li>
+                    )}
+                    {product.concentration && (
+                      <li className="pg-quickstart__item">
+                        <span className="pg-quickstart__label">Concentration</span>
+                        <span><strong>{product.concentration}</strong></span>
+                      </li>
+                    )}
+                    {product.typicalDoseRange && (
+                      <li className="pg-quickstart__item">
+                        <span className="pg-quickstart__label">Typical Range</span>
+                        <span><strong>{product.typicalDoseRange}</strong></span>
+                      </li>
+                    )}
+                    {product.syringeUnitsNote && (
+                      <li className="pg-quickstart__item">
+                        <span className="pg-quickstart__label">Syringe Units</span>
+                        <span>{product.syringeUnitsNote}</span>
+                      </li>
+                    )}
+                    {product.storageQuickNote && (
+                      <li className="pg-quickstart__item">
+                        <span className="pg-quickstart__label">Storage</span>
+                        <span>{product.storageQuickNote}</span>
+                      </li>
+                    )}
+                  </ul>
+                )}
               </div>
             </section>
 
@@ -309,7 +437,9 @@ export default function ProtocolDetailPage() {
                   <p>
                     {product.slug === 'hcg-5000-iu' 
                       ? "Subcutaneous, 3× weekly (Mon/Wed/Fri)" 
-                      : (product.slug.includes("tirzepatide") || product.slug.includes("mazdutide") || product.slug.includes("cagrilintide") || product.slug.includes("semaglutide") || product.slug.includes("survodutide") ? "Subcutaneous, once weekly" : "Subcutaneous, once or twice daily")
+                      : (product.slug.includes("tirzepatide") || product.slug.includes("mazdutide") || product.slug.includes("cagrilintide") || product.slug.includes("semaglutide") || product.slug.includes("survodutide")
+                        ? "Subcutaneous, once weekly"
+                      : (product.slug.includes("mots-c") || product.slug.includes("tri-heal") ? "Subcutaneous, once daily" : "Subcutaneous, once or twice daily"))
                     }
                   </p>
                 </div>
@@ -423,11 +553,11 @@ export default function ProtocolDetailPage() {
                     </div>
                   </>
                 )}
-                {product.slug === 'mots-c-5mg' && (
+                {product.slug?.includes('mots-c') && (
                   <>
-                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration (3.0 mL = ~1.67 mg/mL)</h3>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Titration ({product.bacWaterAmount} = {product.concentration})</h3>
                     <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
-                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This 8+ week daily titration uses a 3.0 mL dilution to ensure precise measurement of small milligram doses on standard insulin syringes while maintaining steady mitochondrial signaling.</p>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once daily subcutaneously. This 8+ week daily titration uses a {product.bacWaterAmount} dilution to ensure precise measurement of small milligram doses on standard insulin syringes while maintaining steady mitochondrial signaling.</p>
                     </div>
                   </>
                 )}
@@ -459,6 +589,14 @@ export default function ProtocolDetailPage() {
                   <>
                     <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard Weekly Approach (1.0 mL = 2.0 mg/mL)</h3>
                     <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginBottom: '1rem' }}>Route: Subcutaneous | Frequency: Once weekly</p>
+                  </>
+                )}
+                {product.slug === 'cjc-1295-ghrp-2-10mg-blend' && (
+                  <>
+                    <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>Standard / Advanced Titration (3.0 mL = ~3.33 mg/mL)</h3>
+                    <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-4)', borderRadius: 'var(--pg-radius-sm)' }}>
+                      <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: Inject once or twice daily subcutaneously. This 10 mg blend leverages the synergistic GH-releasing effects of CJC-1295 (GHRH analog) and GHRP-2 (ghrelin-mimetic). Reconstitution with 3.0 mL ensures accurate dosing of both the Standard (once-daily) and Advanced (twice-daily) protocols.</p>
+                    </div>
                   </>
                 )}
                 {product.slug === 'cjc-1295-no-dac-5mg' && (
@@ -590,8 +728,26 @@ export default function ProtocolDetailPage() {
                   </div>
                 )}
                 {(() => {
+                  if (usesNamedDosingTables) {
+                    return dosingTables.map((table, index) => (
+                      <div
+                        key={`${table.title}-${index}`}
+                        style={index > 0 ? { marginTop: '2rem' } : undefined}
+                      >
+                        <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>
+                          {table.title}
+                        </h3>
+                        {table.columns && table.columns.length > 0 ? (
+                          <ConfiguredDoseTable table={table} />
+                        ) : (
+                          <DoseTable phases={table.phases} />
+                        )}
+                      </div>
+                    ));
+                  }
+
                   const standardPhases = dosingPhases.filter(p => p.phase?.startsWith('Standard:'));
-                  const advancedPhases = dosingPhases.filter(p => p.phase?.startsWith('Advanced:'));
+                  const advancedPhases = dosingPhases.filter(p => p.phase?.startsWith('Advanced:') || p.phase?.startsWith('Aggressive:'));
                   const extendedPhases = dosingPhases.filter(p => p.phase?.startsWith('Extended:'));
                   const hasSplitPhases = standardPhases.length > 0 || advancedPhases.length > 0 || extendedPhases.length > 0;
 
@@ -601,7 +757,7 @@ export default function ProtocolDetailPage() {
                         {standardPhases.length > 0 && (
                           <>
                             <h3 style={{ marginTop: '1.5rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>
-                              {product.slug === 'ghk-cu-50mg' ? 'Standard / Conservative Approach (3 mL = 16.67 mg/mL; 5 days/week)' : product.slug === 'hgh-191aa-10-iu' ? 'Standard / Gradual Titration (3 mL = ~1.11 mg/mL)' : product.slug?.includes('kpv') ? 'Standard / Gradual Approach (3 mL = ~3.33 mg/mL)' : product.slug === 'll-37-5mg' ? 'Standard / Gradual Approach (3.0 mL = ~1.67 mg/mL)' : product.slug === 'mazdutide-5mg' ? 'Standard / Gradual Titration (3.0 mL = ~1.67 mg/mL)' : product.slug === 'mazdutide-10mg' ? 'Standard / Gradual Titration (3.0 mL = ~3.33 mg/mL)' : 'Standard / Gradual Approach'}
+                              {product.slug === 'ghk-cu-50mg' ? 'Standard / Conservative Approach (3 mL = 16.67 mg/mL; 5 days/week)' : product.slug === 'hgh-191aa-10-iu' ? 'Standard / Gradual Titration (3 mL = ~1.11 mg/mL)' : product.slug?.includes('kpv') ? 'Standard / Gradual Approach (3 mL = ~3.33 mg/mL)' : product.slug === 'll-37-5mg' ? 'Standard / Gradual Approach (3.0 mL = ~1.67 mg/mL)' : product.slug === 'mazdutide-5mg' ? 'Standard / Gradual Titration (3.0 mL = ~1.67 mg/mL)' : (product.slug === 'mazdutide-10mg' || product.slug === 'retatrutide-10mg') ? 'Standard / Gradual Approach (1.0 mL = 10.0 mg/mL)' : product.slug === 'bpc-157-tb-500-10mg-blend' ? 'Standard / Gradual Approach (3 mL = ~3.33 mg/mL)' : product.slug === 'bpc-157-tb-500-20mg-blend' ? 'Standard / Gradual Approach (3 mL = ~6.67 mg/mL total)' : 'Standard / Gradual Approach'}
                             </h3>
                             <DoseTable phases={standardPhases} prefix="Standard: " />
                             {product.slug === 'ghk-cu-50mg' && (
@@ -645,9 +801,9 @@ export default function ProtocolDetailPage() {
                         {advancedPhases.length > 0 && (
                           <div id={product.slug === 'ghk-cu-50mg' ? "alternative-protocol" : undefined} style={product.slug === 'ghk-cu-50mg' ? { marginTop: '3rem', paddingTop: '2rem', borderTop: '1px solid var(--pg-border-subtle)' } : undefined}>
                             <h3 style={{ marginTop: product.slug === 'ghk-cu-50mg' ? '0' : '2rem', marginBottom: '0.5rem', fontSize: '1.1rem' }}>
-                              {product.slug === 'ghk-cu-50mg' ? 'Alternative Protocol (3 mL = 16.67 mg/mL; 3× weekly)' : product.slug === 'mazdutide-5mg' ? 'Advanced / High‑Dose Protocol (2.0 mL = 2.5 mg/mL)' : product.slug === 'mazdutide-10mg' ? 'Advanced / High‑Dose Protocol (2.0 mL = 5.0 mg/mL)' : 'Advanced / Extended Approach'}
+                              {product.slug === 'ghk-cu-50mg' ? 'Alternative Protocol (3 mL = 16.67 mg/mL; 3× weekly)' : (product.slug === 'mazdutide-5mg' || product.slug === 'retatrutide-5mg' || product.slug === 'retatrutide-10mg') ? 'Advanced / Aggressive Protocol (1.0 mL = 10.0 mg/mL)' : product.slug === 'mazdutide-10mg' ? 'Advanced / High‑Dose Protocol (2.0 mL = 5.0 mg/mL)' : product.slug === 'bpc-157-tb-500-10mg-blend' ? 'Advanced / Aggressive Approach (Acute Injury Support)' : product.slug === 'bpc-157-tb-500-20mg-blend' ? 'Advanced / Loading Phase (Optional)' : 'Advanced / Extended Approach'}
                             </h3>
-                            <DoseTable phases={advancedPhases} prefix="Advanced: " />
+                            <DoseTable phases={advancedPhases} prefix={advancedPhases[0]?.phase?.startsWith('Aggressive:') ? "Aggressive: " : "Advanced: "} />
                             {product.slug === 'ghk-cu-50mg' && (
                               <div style={{ background: 'var(--pg-primary-subtle)', borderLeft: '4px solid var(--pg-primary)', padding: 'var(--pg-space-4)', marginTop: 'var(--pg-space-4)', marginBottom: 'var(--pg-space-6)', borderRadius: 'var(--pg-radius-sm)' }}>
                                 <p style={{ margin: 0, fontWeight: 600, color: 'var(--pg-primary)' }}>Frequency: 2 mg three times per week (Mon/Wed/Fri).</p>
@@ -685,9 +841,9 @@ export default function ProtocolDetailPage() {
                 {product.slug === 'retatrutide-5mg' && dosingPhases.length > 0 && (
                   <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>Frequency: Inject once weekly subcutaneously. This schedule follows clinical trial protocols with 4-week titration steps to assess tolerance. For doses &gt;5 mg, multiple vials must be reconstituted. Split volumes &gt;1.0 mL into two separate injections at different sites for better absorption.</p>
                 )}
-                {product.slug === 'bpc-157-5mg' && dosingPhases.length > 0 && (
+                {(product.slug === 'bpc-157-5mg' || product.slug === 'bpc-157-tb-500-20mg-blend') && dosingPhases.length > 0 && (
                   <p style={{ fontSize: '0.9rem', color: 'var(--pg-text-muted)', marginTop: '0.5rem', marginBottom: '1.5rem' }}>
-                    Frequency: Inject once daily subcutaneously. This schedule uses the largest practical dilution (3.0 mL) to keep per-injection units well above 10 for better accuracy. Dosing is extrapolated from preclinical models; human clinical validation remains limited.
+                    Frequency: Inject once daily subcutaneously. This schedule uses {product.slug === 'bpc-157-tb-500-20mg-blend' ? '3.0 mL' : 'the largest practical'} dilution to keep per-injection {product.slug === 'bpc-157-tb-500-20mg-blend' ? 'volumes ≥7.5 units' : 'units well above 10'} for better accuracy. {product.slug === 'bpc-157-tb-500-20mg-blend' ? 'Rotate injection sites systematically.' : 'Dosing is extrapolated from preclinical models; human clinical validation remains limited.'}
                   </p>
                 )}
                 {product.slug === 'cagrilintide-5mg' && dosingPhases.length > 0 && (

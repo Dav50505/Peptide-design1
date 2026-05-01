@@ -15,10 +15,10 @@ SS 31 10mg vial - SS 31 dosage protocol
 ## Quickstart Highlights
 SS‑31 (elamipretide) is a mitochondria‑targeted tetrapeptide that selectively binds cardiolipin in the inner mitochondrial membrane[1], stabilizing electron transport chain complexes and reducing reactive oxygen species production while enhancing ATP synthesis[2]. This peptide has demonstrated protective effects in preclinical models of heart failure, neurodegenerative disease, and age‑related muscle atrophy, and received FDA accelerated approval in 2025 as the first treatment for Barth syndrome[3]. This educational protocol presents a once‑daily subcutaneous approach using concentrated reconstitution for practical insulin‑syringe measurements.
 
-* **Reconstitute**: Add 1.0 mL bacteriostatic water \u2192 10 mg/mL concentration for single‑syringe convenience.
-* **Typical daily range**: 5\u201310 mg once daily (gradual titration); advanced protocols may reach 15\u201320 mg/day under supervision.
-* **Easy measuring**: At 10 mg/mL, 1 unit = 0.01 mL = 100 mcg on a U\u2011100 insulin syringe.
-* **Storage**: Lyophilized: freeze at \u221220 \u00b0C (\u22124 \u00b0F); after reconstitution, refrigerate at 2\u20138 \u00b0C (35.6\u201346.4 \u00b0F); use within 4 weeks.
+- **Reconstitute**: Add 1.0 mL bacteriostatic water \u2192 10 mg/mL concentration for single‑syringe convenience.
+- **Typical daily range**: 5\u201310 mg once daily (gradual titration); advanced protocols may reach 15\u201320 mg/day under supervision.
+- **Easy measuring**: At 10 mg/mL, 1 unit = 0.01 mL = 100 mcg on a U\u2011100 insulin syringe.
+- **Storage**: Lyophilized: freeze at \u221220 \u00b0C (\u22124 \u00b0F); after reconstitution, refrigerate at 2\u20138 \u00b0C (35.6\u201346.4 \u00b0F); use within 4 weeks.
 
 ## Dosing & Reconstitution Guide
 *Educational guide for reconstitution and daily dosing*
@@ -71,10 +71,10 @@ SS‑31 (elamipretide) is a mitochondria‑targeted tetrapeptide that selectivel
     * 12 weeks: 168 swabs \u2192 recommend 2 \u00d7 100\u2011count boxes
 
 <SupplierLinks
-  peptide={{ name: \"SS 31 10mg vial - SS 31 dosage protocol\", link: \"https://purelabpeptides.com/product/ss-31-10mg/?wpam_id=14\" }}
-  syringes={{ name: \"Insulin Syringes for subcutaneous peptide injection\", link: \"https://bacteriostaticwater.com/products/easytouch-insulin-syringes-29g-1cc-1-2-box-of-100?_pos=2&_sid=c7f99992a&_ss=r\" }}
-  water={{ name: \"Bacteriostatic water 10ml for peptide reconstitution\", link: \"https://bacteriostaticwater.com/products/bacteriostatic-water-10ml?_pos=1&_sid=2dce13ce1&_ss=r\" }}
-  swabs={{ name: \"EasyTouch alcohol prep pads for injection site sterilization\", link: \"https://bacteriostaticwater.com/products/easytouch-alcohol-prep-pads-medium-2-ply-box-of-100?_pos=1&_sid=12e7cc736&_ss=r\" }}
+  peptide={{ name: "SS 31 10mg vial - SS 31 dosage protocol", link: "https://purelabpeptides.com/product/ss-31-10mg/?wpam_id=14" }}
+  syringes={{ name: "Insulin Syringes for subcutaneous peptide injection", link: "https://bacteriostaticwater.com/products/easytouch-insulin-syringes-29g-1cc-1-2-box-of-100?_pos=2&_sid=c7f99992a&_ss=r" }}
+  water={{ name: "Bacteriostatic water 10ml for peptide reconstitution", link: "https://bacteriostaticwater.com/products/bacteriostatic-water-10ml?_pos=1&_sid=2dce13ce1&_ss=r" }}
+  swabs={{ name: "EasyTouch alcohol prep pads for injection site sterilization", link: "https://bacteriostaticwater.com/products/easytouch-alcohol-prep-pads-medium-2-ply-box-of-100?_pos=1&_sid=12e7cc736&_ss=r" }}
 />
 
 ## Protocol Overview
@@ -250,10 +250,12 @@ We recommend [Pure Lab Peptides](https://purelabpeptides.com/product/ss-31-10mg/
         "storage_quick_note": "Lyophilized: freeze at \u221220 \u00b0C (\u22124 \u00b0F); after reconstitution, refrigerate at 2\u20138 \u00b0C; use within 4 weeks.",
         "administration_route": "Subcutaneous injection, once daily.",
         "dosing_phases": json.dumps([
-            {"phase": "Standard Protocol Weeks 1\u20132", "dose": "5 mg", "volume": "50 units (0.50 mL)", "frequency": "Once daily"},
-            {"phase": "Standard Protocol Weeks 3\u20138", "dose": "10 mg", "volume": "100 units (1.0 mL)", "frequency": "Once daily"},
-            {"phase": "Advanced Protocol Weeks 5\u20138", "dose": "15 mg", "volume": "Split: 2 \u00d7 75 units", "frequency": "Twice daily"},
-            {"phase": "Advanced Protocol Weeks 9\u201312", "dose": "20 mg", "volume": "Split: 2 \u00d7 100 units", "frequency": "Twice daily"}
+            {"phase": "Standard: Weeks 1\u20132", "dose": "5 mg", "volume": "50 units (0.50 mL)", "frequency": "Once daily"},
+            {"phase": "Standard: Weeks 3\u20138", "dose": "10 mg", "volume": "100 units (1.0 mL)", "frequency": "Once daily"},
+            {"phase": "Advanced: Weeks 1\u20132", "dose": "5 mg", "volume": "50 units (0.50 mL)", "frequency": "Once daily"},
+            {"phase": "Advanced: Weeks 3\u20134", "dose": "10 mg", "volume": "100 units (1.0 mL)", "frequency": "Once daily"},
+            {"phase": "Advanced: Weeks 5\u20138", "dose": "15 mg", "volume": "Split: 2 \u00d7 75 units (0.75 mL each)", "frequency": "Twice daily"},
+            {"phase": "Advanced: Weeks 9\u201312", "dose": "20 mg", "volume": "Split: 2 \u00d7 100 units (1.0 mL each)", "frequency": "Twice daily"}
         ]),
         "concentration_math": "10 mg vial \u00f7 1.0 mL BAC water = 10.0 mg/mL. 1 unit = 100 mcg. Doses above 10 mg require split injections.",
         "reconstitution_steps": json.dumps([

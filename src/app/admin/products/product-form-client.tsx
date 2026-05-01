@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import {
   Form,
   FormControl,
@@ -27,11 +28,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ArrowLeft, Loader2, Save, Plus, Trash2, GripVertical, Atom, BookOpen, FlaskConical, ShoppingCart, FileText, Snowflake, MapPin, Beaker, Scale, Activity, Syringe, Info, ListTree } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Plus, Trash2, Atom, BookOpen, FlaskConical, ShoppingCart, FileText, Snowflake, MapPin, Beaker, Scale, Activity, Syringe, Info, ListTree } from "lucide-react";
 import type { Product } from "@shared/schema";
 
-// ─── Dosing phase row type ───
-type DosingPhase = { phase: string; dose: string; volume: string };
+// ─── Dosing table types ───
+type DosingColumn = { key: string; label: string };
+type DosingRow = Record<string, string>;
+type DosingTable = { title: string; columns: DosingColumn[]; phases: DosingRow[] };
 
 // ─── Reference row type ───
 type Reference = { title: string; description: string; url: string };
@@ -43,11 +46,13 @@ const formSchema = z.object({
   category: z.string().min(1, "Category is required"),
   dosage: z.string().min(1, "Dosage is required"),
   price: z.string().optional(),
-  status: z.string().default("active"),
+  visible: z.boolean().default(true),
   description: z.string().optional(),
   imageUrl: z.string().optional(),
 
   // Quickstart
+  quickstartParagraph: z.string().optional(),
+  quickstartBullets: z.string().optional(),
   vialSize: z.string().optional(),
   bacWaterAmount: z.string().optional(),
   concentration: z.string().optional(),
@@ -98,6 +103,254 @@ const CATEGORIES = [
 
 function slugify(text: string): string {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
+function parseJsonArray(value: string | null | undefined): unknown[] {
+  try {
+    const parsed = JSON.parse(value || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function parseJsonValue(value: string | null | undefined): unknown {
+  try {
+    return JSON.parse(value || "[]");
+  } catch {
+    return [];
+  }
+}
+
+const DOSING_COLUMN_LABELS: Record<string, string> = {
+  phase: "Phase",
+  week: "Week",
+  dose: "Dose",
+  per_injection: "Per-Injection Dose",
+  units: "Volume / Units",
+  volume: "Volume / Units",
+  weekly_total: "Weekly Total",
+  notes: "Notes",
+  vials: "Vials Needed",
+  frequency: "Frequency",
+};
+
+const KNOWN_DOSING_COLUMN_KEYS = [
+  "phase",
+  "week",
+  "dose",
+  "per_injection",
+  "units",
+  "volume",
+  "weekly_total",
+  "notes",
+  "vials",
+  "frequency",
+];
+
+const DEFAULT_DOSING_COLUMNS: DosingColumn[] = [
+  { key: "phase", label: "Phase" },
+  { key: "dose", label: "Dose" },
+  { key: "units", label: "Volume / Units" },
+];
+
+function normalizeDosingRow(item: unknown): DosingRow {
+  const row = typeof item === "object" && item !== null
+    ? (item as Record<string, unknown>)
+    : {};
+
+  return Object.fromEntries(
+    Object.entries(row)
+      .filter(([key]) => key.trim().length > 0)
+      .map(([key, value]) => [
+        key,
+        typeof value === "string" ? value : String(value ?? ""),
+      ]),
+  );
+}
+
+function inferDosingColumns(rows: DosingRow[]): DosingColumn[] {
+  const keys = rows.reduce<string[]>((acc, row) => {
+    Object.keys(row).forEach((key) => {
+      if (!acc.includes(key)) acc.push(key);
+    });
+    return acc;
+  }, []);
+
+  if (keys.length === 0) return DEFAULT_DOSING_COLUMNS;
+
+  const orderedKeys = [
+    ...KNOWN_DOSING_COLUMN_KEYS.filter((key) => keys.includes(key)),
+    ...keys.filter((key) => !KNOWN_DOSING_COLUMN_KEYS.includes(key)),
+  ];
+
+  return orderedKeys.map((key) => ({
+    key,
+    label: DOSING_COLUMN_LABELS[key] ?? key.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase()),
+  }));
+}
+
+function normalizeDosingColumns(value: unknown, rows: DosingRow[]): DosingColumn[] {
+  const columns = Array.isArray(value)
+    ? value.reduce<DosingColumn[]>((acc, item) => {
+        const column = typeof item === "object" && item !== null
+          ? (item as Record<string, unknown>)
+          : {};
+        const key = typeof column.key === "string" ? column.key.trim() : "";
+        if (!key || acc.some((existing) => existing.key === key)) return acc;
+
+        acc.push({
+          key,
+          label:
+            typeof column.label === "string"
+              ? column.label
+              : DOSING_COLUMN_LABELS[key] ?? key,
+        });
+        return acc;
+      }, [])
+    : [];
+
+  const inferredColumns = inferDosingColumns(rows);
+  inferredColumns.forEach((column) => {
+    if (!columns.some((existing) => existing.key === column.key)) {
+      columns.push(column);
+    }
+  });
+
+  return columns.length > 0 ? columns : DEFAULT_DOSING_COLUMNS;
+}
+
+function stripDosingPrefix(phase: string, prefix: string): string {
+  return phase.startsWith(prefix) ? phase.slice(prefix.length).trim() : phase;
+}
+
+function tableTitleForPrefix(prefix: string): string {
+  if (prefix === "Standard:") return "Standard / Gradual Approach";
+  if (prefix === "Extended:") return "Extended 12-Week Protocol (Optional)";
+  if (prefix === "Aggressive:") return "Advanced / Aggressive Protocol";
+  return "Advanced / Extended Approach";
+}
+
+function normalizeLegacyDosingTables(rows: unknown[]): DosingTable[] {
+  const phases = rows.map(normalizeDosingRow);
+  const prefixes = ["Standard:", "Extended:", "Advanced:", "Aggressive:"];
+  const hasPrefixedRows = phases.some((phase) =>
+    prefixes.some((prefix) => (phase.phase ?? "").startsWith(prefix)),
+  );
+
+  if (!hasPrefixedRows) {
+    return [{ title: "Dosing Schedule", columns: inferDosingColumns(phases), phases }];
+  }
+
+  const tables = prefixes
+    .map((prefix) => {
+      const prefixedPhases = phases
+        .filter((phase) => (phase.phase ?? "").startsWith(prefix))
+        .map((phase) => ({
+          ...phase,
+          phase: stripDosingPrefix(phase.phase ?? "", prefix),
+        }));
+
+      return {
+        title: tableTitleForPrefix(prefix),
+        columns: inferDosingColumns(prefixedPhases),
+        phases: prefixedPhases,
+      };
+    })
+    .filter((table) => table.phases.length > 0);
+
+  const ungroupedPhases = phases.filter((phase) =>
+    !prefixes.some((prefix) => (phase.phase ?? "").startsWith(prefix)),
+  );
+
+  return ungroupedPhases.length > 0
+    ? [...tables, { title: "Additional Dosing", columns: inferDosingColumns(ungroupedPhases), phases: ungroupedPhases }]
+    : tables;
+}
+
+function normalizeDosingTables(value: string | null | undefined): DosingTable[] {
+  const parsed = parseJsonValue(value);
+
+  if (Array.isArray(parsed)) {
+    return normalizeLegacyDosingTables(parsed);
+  }
+
+  if (typeof parsed === "object" && parsed !== null) {
+    const maybeTables = (parsed as Record<string, unknown>).tables;
+    if (Array.isArray(maybeTables)) {
+      const tables = maybeTables.map((item, index) => {
+        const row = typeof item === "object" && item !== null
+          ? (item as Record<string, unknown>)
+          : {};
+        const phases = Array.isArray(row.phases)
+          ? row.phases.map(normalizeDosingRow)
+          : [];
+        const columns = normalizeDosingColumns(row.columns, phases);
+
+        return {
+          title:
+            typeof row.title === "string" && row.title.trim()
+              ? row.title
+              : `Dosing Table ${index + 1}`,
+          columns,
+          phases,
+        };
+      });
+
+      if (tables.length > 0) return tables;
+    }
+  }
+
+  return [{ title: "Dosing Schedule", columns: DEFAULT_DOSING_COLUMNS, phases: [] }];
+}
+
+function normalizeDosingTablesForSave(tables: DosingTable[]): DosingTable[] {
+  return tables.map((table, index) => ({
+    title: table.title.trim() || `Dosing Table ${index + 1}`,
+    columns: normalizeDosingColumns(table.columns, table.phases),
+    phases: table.phases.map((phase) =>
+      normalizeDosingColumns(table.columns, table.phases).reduce<DosingRow>((row, column) => {
+        row[column.key] = phase[column.key] ?? "";
+        return row;
+      }, {}),
+    ),
+  }));
+}
+
+function serializeDosingTables(tables: DosingTable[]): string {
+  return JSON.stringify({ tables: normalizeDosingTablesForSave(tables) });
+}
+
+function createEmptyDosingTable(index: number): DosingTable {
+  return { title: `Dosing Table ${index + 1}`, columns: DEFAULT_DOSING_COLUMNS, phases: [] };
+}
+
+function createBlankDosingTable(index: number): DosingTable {
+  return {
+    title: `Dosing Table ${index + 1}`,
+    columns: [{ key: "custom_1", label: "" }],
+    phases: [{ custom_1: "" }],
+  };
+}
+
+function normalizeStringList(value: string | null | undefined): string[] {
+  return parseJsonArray(value).map((item) =>
+    typeof item === "string" ? item : String(item ?? ""),
+  );
+}
+
+function normalizeReferences(value: string | null | undefined): Reference[] {
+  return parseJsonArray(value).map((item) => {
+    const row = typeof item === "object" && item !== null
+      ? (item as Record<string, unknown>)
+      : {};
+
+    return {
+      title: typeof row.title === "string" ? row.title : "",
+      description: typeof row.description === "string" ? row.description : "",
+      url: typeof row.url === "string" ? row.url : "",
+    };
+  });
 }
 
 // ─── Editable list component (for supplies, notes, reconstitution steps) ───
@@ -167,103 +420,216 @@ function EditableList({
   );
 }
 
-// ─── Dosing phases table editor ───
-function DosingPhasesEditor({
-  phases,
+function createEmptyDosingRow(columns: DosingColumn[]): DosingRow {
+  return columns.reduce<DosingRow>((row, column) => {
+    row[column.key] = "";
+    return row;
+  }, {});
+}
+
+function createCustomColumnKey(table: DosingTable): string {
+  const usedKeys = new Set([
+    ...table.columns.map((column) => column.key),
+    ...table.phases.flatMap((phase) => Object.keys(phase)),
+  ]);
+  let index = 1;
+  while (usedKeys.has(`custom_${index}`)) index += 1;
+  return `custom_${index}`;
+}
+
+function placeholderForDosingColumn(key: string): string {
+  if (key === "phase" || key === "week") return "e.g. Weeks 1-2";
+  if (key === "dose") return "e.g. 2.5 mg";
+  if (key === "units" || key === "volume") return "e.g. 0.50 mL (50 units)";
+  if (key === "frequency") return "e.g. Once daily";
+  if (key === "notes") return "Optional note";
+  return "";
+}
+
+// ─── Dosing tables editor ───
+function DosingTablesEditor({
+  tables,
   onChange,
 }: {
-  phases: DosingPhase[];
-  onChange: (phases: DosingPhase[]) => void;
+  tables: DosingTable[];
+  onChange: (tables: DosingTable[]) => void;
 }) {
+  const updateTable = (tableIndex: number, nextTable: DosingTable) => {
+    const next = [...tables];
+    next[tableIndex] = nextTable;
+    onChange(next);
+  };
+
   return (
-    <div className="space-y-2">
+    <div className="space-y-4">
       <div className="flex items-center justify-between">
         <label className="text-sm font-medium">Dosing Phases</label>
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          onClick={() => onChange([...phases, { phase: "", dose: "", volume: "" }])}
-          data-testid="button-add-phase"
+          onClick={() => onChange([...tables, createBlankDosingTable(tables.length)])}
+          data-testid="button-add-dosing-table"
         >
-          <Plus className="h-3.5 w-3.5 mr-1" /> Add Phase
+          <Plus className="h-3.5 w-3.5 mr-1" /> Add Table
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">Each row becomes a row in the dosing table on the protocol page.</p>
-      {phases.length === 0 && (
-        <p className="text-sm text-muted-foreground py-2">No dosing phases added yet.</p>
-      )}
-      {phases.length > 0 && (
-        <div className="rounded-md border overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-muted/40 border-b">
-                <th className="text-left py-2 px-3 font-medium text-muted-foreground">Phase</th>
-                <th className="text-left py-2 px-3 font-medium text-muted-foreground">Dose</th>
-                <th className="text-left py-2 px-3 font-medium text-muted-foreground">Volume / Units</th>
-                <th className="w-10"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {phases.map((phase, i) => (
-                <tr key={i} className="border-b last:border-0">
-                  <td className="py-1.5 px-2">
-                    <Input
-                      value={phase.phase}
-                      onChange={(e) => {
-                        const next = [...phases];
-                        next[i] = { ...next[i], phase: e.target.value };
-                        onChange(next);
-                      }}
-                      placeholder="e.g. Initial (Tolerance)"
-                      className="text-sm h-8"
-                      data-testid={`input-phase-name-${i}`}
-                    />
-                  </td>
-                  <td className="py-1.5 px-2">
-                    <Input
-                      value={phase.dose}
-                      onChange={(e) => {
-                        const next = [...phases];
-                        next[i] = { ...next[i], dose: e.target.value };
-                        onChange(next);
-                      }}
-                      placeholder="e.g. 2.5 mg"
-                      className="text-sm h-8"
-                      data-testid={`input-phase-dose-${i}`}
-                    />
-                  </td>
-                  <td className="py-1.5 px-2">
-                    <Input
-                      value={phase.volume}
-                      onChange={(e) => {
-                        const next = [...phases];
-                        next[i] = { ...next[i], volume: e.target.value };
-                        onChange(next);
-                      }}
-                      placeholder="e.g. 0.50 mL (50 units)"
-                      className="text-sm h-8"
-                      data-testid={`input-phase-volume-${i}`}
-                    />
-                  </td>
-                  <td className="py-1.5 px-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onChange(phases.filter((_, idx) => idx !== i))}
-                      className="text-destructive hover:text-destructive h-8 w-8 p-0"
-                      data-testid={`button-remove-phase-${i}`}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <p className="text-xs text-muted-foreground">Each named table becomes a dosing table on the protocol page.</p>
+      {tables.map((table, tableIndex) => {
+        const columns = normalizeDosingColumns(table.columns, table.phases);
+
+        return (
+          <div key={tableIndex} className="rounded-md border p-3 space-y-3">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+              <div className="flex-1 space-y-1">
+                <label className="text-xs font-medium text-muted-foreground">Table Name</label>
+                <Input
+                  value={table.title}
+                  onChange={(e) => updateTable(tableIndex, { ...table, title: e.target.value })}
+                  placeholder="e.g. Standard / Gradual Approach"
+                  className="text-sm h-9"
+                  data-testid={`input-dosing-table-title-${tableIndex}`}
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() =>
+                    updateTable(tableIndex, {
+                      ...table,
+                      columns,
+                      phases: [...table.phases, createEmptyDosingRow(columns)],
+                    })
+                  }
+                  data-testid={`button-add-phase-${tableIndex}`}
+                >
+                  <Plus className="h-3.5 w-3.5 mr-1" /> Add Row
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    const key = createCustomColumnKey({ ...table, columns });
+                    updateTable(tableIndex, {
+                      ...table,
+                      columns: [...columns, { key, label: "" }],
+                      phases: table.phases.map((phase) => ({ ...phase, [key]: "" })),
+                    });
+                  }}
+                  data-testid={`button-add-column-${tableIndex}`}
+                >
+                  <Plus className="h-3.5 w-3.5 mr-1" /> Add Column
+                </Button>
+                {tables.length > 1 && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onChange(tables.filter((_, idx) => idx !== tableIndex))}
+                    className="text-destructive hover:text-destructive"
+                    data-testid={`button-remove-dosing-table-${tableIndex}`}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </div>
+            </div>
+            {table.phases.length === 0 && (
+              <p className="text-sm text-muted-foreground py-2">No dosing rows added yet.</p>
+            )}
+            <div className="rounded-md border overflow-x-auto">
+              <table className="w-full min-w-[640px] text-sm">
+                <thead>
+                  <tr className="bg-muted/40 border-b">
+                    {columns.map((column, columnIndex) => (
+                      <th key={column.key} className="text-left py-2 px-2 font-medium text-muted-foreground min-w-[150px]">
+                        <div className="flex items-center gap-1.5">
+                          <Input
+                            value={column.label}
+                            onChange={(e) => {
+                              const nextColumns = [...columns];
+                              nextColumns[columnIndex] = { ...column, label: e.target.value };
+                              updateTable(tableIndex, { ...table, columns: nextColumns });
+                            }}
+                            placeholder="Column"
+                            className="h-8 border-transparent bg-transparent px-0 text-xs font-bold uppercase tracking-[0.04em] text-foreground shadow-none placeholder:text-muted-foreground focus-visible:border-input focus-visible:bg-background focus-visible:px-2 focus-visible:ring-1"
+                            data-testid={`input-dosing-column-label-${tableIndex}-${columnIndex}`}
+                          />
+                          {columns.length > 1 && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                const nextColumns = columns.filter((_, idx) => idx !== columnIndex);
+                                const phases = table.phases.map((phase) => {
+                                  const { [column.key]: _removed, ...remaining } = phase;
+                                  return remaining;
+                                });
+                                updateTable(tableIndex, { ...table, columns: nextColumns, phases });
+                              }}
+                              className="text-destructive hover:text-destructive h-8 w-8 shrink-0 p-0"
+                              data-testid={`button-remove-dosing-column-${tableIndex}-${columnIndex}`}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          )}
+                        </div>
+                      </th>
+                    ))}
+                    <th className="w-10"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {table.phases.map((phase, phaseIndex) => (
+                    <tr key={phaseIndex} className="border-b last:border-0">
+                      {columns.map((column) => (
+                        <td key={column.key} className="py-1.5 px-2">
+                          <Input
+                            value={phase[column.key] ?? ""}
+                            onChange={(e) => {
+                              const phases = [...table.phases];
+                              phases[phaseIndex] = {
+                                ...phases[phaseIndex],
+                                [column.key]: e.target.value,
+                              };
+                              updateTable(tableIndex, { ...table, columns, phases });
+                            }}
+                            placeholder={placeholderForDosingColumn(column.key)}
+                            className="text-sm h-8"
+                            data-testid={`input-dosing-cell-${tableIndex}-${phaseIndex}-${column.key}`}
+                          />
+                        </td>
+                      ))}
+                      <td className="py-1.5 px-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            updateTable(tableIndex, {
+                              ...table,
+                              columns,
+                              phases: table.phases.filter((_, idx) => idx !== phaseIndex),
+                            })
+                          }
+                          className="text-destructive hover:text-destructive h-8 w-8 p-0"
+                          data-testid={`button-remove-phase-${tableIndex}-${phaseIndex}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -369,7 +735,11 @@ function Section({ title, icon: Icon, isBlueHeader, children }: { title: string;
 }
 
 // ─── Main Form ───
-export default function ProductForm() {
+export default function ProductForm({
+  initialProduct,
+}: {
+  initialProduct?: Product;
+}) {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const isEdit = params.id !== undefined && params.id !== "new";
@@ -377,22 +747,31 @@ export default function ProductForm() {
   const { toast } = useToast();
 
   // State for dynamic list fields (stored as JSON in DB)
-  const [dosingPhases, setDosingPhases] = useState<DosingPhase[]>([]);
+  const [dosingTables, setDosingTables] = useState<DosingTable[]>([
+    { title: "Dosing Schedule", columns: DEFAULT_DOSING_COLUMNS, phases: [] },
+  ]);
   const [reconstitutionSteps, setReconstitutionSteps] = useState<string[]>([]);
   const [supplies, setSupplies] = useState<string[]>([]);
   const [importantNotes, setImportantNotes] = useState<string[]>([]);
   const [references, setReferences] = useState<Reference[]>([]);
 
-  const { data: product, isLoading, error } = useQuery<Product>({
+  const {
+    data: fetchedProduct,
+    isLoading,
+    error,
+  } = useQuery<Product>({
     queryKey: [`/api/products/${params.id}`],
-    enabled: isEdit,
+    enabled: isEdit && !initialProduct,
+    initialData: initialProduct,
   });
+  const product = initialProduct ?? fetchedProduct;
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "", slug: "", category: "", dosage: "", price: "", status: "active",
+      name: "", slug: "", category: "", dosage: "", price: "", visible: true,
       description: "", imageUrl: "",
+      quickstartParagraph: "", quickstartBullets: "",
       vialSize: "", bacWaterAmount: "", concentration: "", typicalDoseRange: "",
       syringeUnitsNote: "", storageQuickNote: "",
       administrationRoute: "", concentrationMath: "",
@@ -413,9 +792,11 @@ export default function ProductForm() {
         category: product.category ?? "",
         dosage: product.dosage ?? "",
         price: product.price ?? "",
-        status: product.status ?? "active",
+        visible: product.status === "active",
         description: product.description ?? "",
         imageUrl: product.imageUrl ?? "",
+        quickstartParagraph: product.quickstartParagraph ?? "",
+        quickstartBullets: product.quickstartBullets ?? "",
         vialSize: product.vialSize ?? "",
         bacWaterAmount: product.bacWaterAmount ?? "",
         concentration: product.concentration ?? "",
@@ -437,12 +818,11 @@ export default function ProductForm() {
         lifestyleFactors: product.lifestyleFactors ?? "",
         injectionTechnique: product.injectionTechnique ?? "",
       });
-      // Parse JSON list fields
-      try { setDosingPhases(JSON.parse(product.dosingPhases || "[]")); } catch { setDosingPhases([]); }
-      try { setReconstitutionSteps(JSON.parse(product.reconstitutionSteps || "[]")); } catch { setReconstitutionSteps([]); }
-      try { setSupplies(JSON.parse(product.supplies || "[]")); } catch { setSupplies([]); }
-      try { setImportantNotes(JSON.parse(product.importantNotes || "[]")); } catch { setImportantNotes([]); }
-      try { setReferences(JSON.parse(product.references || "[]")); } catch { setReferences([]); }
+      setDosingTables(normalizeDosingTables(product.dosingPhases));
+      setReconstitutionSteps(normalizeStringList(product.reconstitutionSteps));
+      setSupplies(normalizeStringList(product.supplies));
+      setImportantNotes(normalizeStringList(product.importantNotes));
+      setReferences(normalizeReferences(product.references));
     }
   }, [product, form]);
 
@@ -463,6 +843,7 @@ export default function ProductForm() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/public/products"] });
       toast({ title: "Product created" });
       router.push("/admin/products");
     },
@@ -480,6 +861,7 @@ export default function ProductForm() {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
       queryClient.invalidateQueries({ queryKey: [`/api/products/${params.id}`] });
       queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/public/products"] });
       toast({ title: "Product updated" });
       router.push("/admin/products");
     },
@@ -489,9 +871,11 @@ export default function ProductForm() {
   });
 
   const onSubmit = (data: FormValues) => {
+    const { visible, ...values } = data;
     const payload = {
-      ...data,
-      dosingPhases: JSON.stringify(dosingPhases),
+      ...values,
+      status: visible ? "active" : "hidden",
+      dosingPhases: serializeDosingTables(dosingTables),
       reconstitutionSteps: JSON.stringify(reconstitutionSteps),
       supplies: JSON.stringify(supplies),
       importantNotes: JSON.stringify(importantNotes),
@@ -659,19 +1043,21 @@ export default function ProductForm() {
                   )} />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <FormField control={form.control} name="status" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Status</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value} key={field.value}>
-                        <FormControl>
-                          <SelectTrigger data-testid="select-status"><SelectValue /></SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="active">Active</SelectItem>
-                          <SelectItem value="draft">Draft</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
+                  <FormField control={form.control} name="visible" render={({ field }) => (
+                    <FormItem className="flex min-h-[74px] flex-row items-center justify-between rounded-md border p-4">
+                      <div className="space-y-0.5">
+                        <FormLabel>Visible</FormLabel>
+                        <FormDescription>
+                          Show this product in the public catalog.
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          data-testid="switch-visible"
+                        />
+                      </FormControl>
                     </FormItem>
                   )} />
                   <FormField control={form.control} name="imageUrl" render={({ field }) => (
@@ -698,6 +1084,25 @@ export default function ProductForm() {
                 <p className="text-xs text-muted-foreground -mt-2">
                   The "at a glance" box at the top of the protocol page.
                 </p>
+                <div className="space-y-4 mb-4">
+                  <FormField control={form.control} name="quickstartParagraph" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Summary Paragraph</FormLabel>
+                      <FormControl><Textarea placeholder="One big paragraph summarizing the protocol..." rows={4} {...field} data-testid="textarea-quickstart-paragraph" /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  <EditableList
+                    label="Highlights (Bullet Points)"
+                    description="Optionally add bullet points to emphasize key features."
+                    items={normalizeStringList(form.watch("quickstartBullets"))}
+                    onChange={(newItems) => form.setValue("quickstartBullets", JSON.stringify(newItems), { shouldValidate: true, shouldDirty: true })}
+                    placeholder="e.g. Focus: Metabolic efficiency..."
+                    testId="quickstart-bullet"
+                  />
+                </div>
+                
+                <p className="text-sm font-semibold mt-6 mb-2">Legacy Discrete Fields</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <FormField control={form.control} name="vialSize" render={({ field }) => (
                     <FormItem>
@@ -755,7 +1160,7 @@ export default function ProductForm() {
                     <FormMessage />
                   </FormItem>
                 )} />
-                <DosingPhasesEditor phases={dosingPhases} onChange={setDosingPhases} />
+                <DosingTablesEditor tables={dosingTables} onChange={setDosingTables} />
                 <FormField control={form.control} name="concentrationMath" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Concentration Math Note</FormLabel>

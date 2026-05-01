@@ -26,10 +26,14 @@ export const products = sqliteTable("products", {
   typicalDoseRange: text("typical_dose_range"),   // e.g. "2.5–5 mg once or twice daily"
   syringeUnitsNote: text("syringe_units_note"),   // e.g. "1 unit = 0.01 mL = 50 mcg"
   storageQuickNote: text("storage_quick_note"),   // e.g. "Lyophilized: freeze at −20°C..."
+  
+  // New Quickstart Highlights
+  quickstartParagraph: text("quickstart_paragraph"),
+  quickstartBullets: text("quickstart_bullets"),  // JSON array of strings
 
   // Dosing & Reconstitution
   administrationRoute: text("administration_route"),  // e.g. "Subcutaneous injection, once or twice daily"
-  dosingPhases: text("dosing_phases"),             // JSON array: [{phase, dose, volume}]
+  dosingPhases: text("dosing_phases"),             // JSON: legacy rows or {tables:[{title,columns,phases}]}
   concentrationMath: text("concentration_math"),   // e.g. "10 mg ÷ 2.0 mL = 5 mg/mL..."
 
   // Reconstitution Steps
@@ -75,11 +79,21 @@ export const insertUserSchema = createInsertSchema(users).pick({
   password: true,
 });
 
-export const insertProductSchema = createInsertSchema(products).omit({
-  id: true,
-});
+export const productStatusSchema = z.enum(["active", "hidden"]);
+
+export const insertProductSchema = createInsertSchema(products)
+  .omit({
+    id: true,
+  })
+  .extend({
+    status: productStatusSchema.default("active"),
+  })
+  .strict();
+
+export const updateProductSchema = insertProductSchema.partial().strict();
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type Product = typeof products.$inferSelect;
+export type ProductStatus = z.infer<typeof productStatusSchema>;

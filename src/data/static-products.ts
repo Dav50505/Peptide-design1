@@ -42,6 +42,8 @@ function mapProduct(data: any): Product {
     injectionTechnique: data.injection_technique ?? null,
     references: data.references ?? null,
     protocol: data.protocol ?? null,
+    quickstartParagraph: data.quickstart_paragraph ?? null,
+    quickstartBullets: data.quickstart_bullets ?? null,
     concentration: data.concentration ?? null,
   };
 }
